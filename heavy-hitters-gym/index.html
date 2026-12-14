@@ -41,7 +41,7 @@ h2{font-size:clamp(40px,5.6vw,66px);text-transform:uppercase;margin-bottom:18px}
 .when{font-size:13px;font-weight:800;color:#fff;background:var(--bl);align-self:flex-start;padding:5px 10px}
 .scg{display:grid;grid-template-columns:1fr 1.2fr;gap:56px;align-items:start}
 .day{display:grid;grid-template-columns:130px 1fr;border-bottom:1px solid #333;padding:15px 0}.dn{font-weight:900;text-transform:uppercase}
-.ds{display:flex;flex-direction:column;gap:6px}.slot{display:flex;gap:14px}.slot b{color:var(--bl2);min-width:56px}
+.ds{display:flex;flex-direction:column;gap:6px}.slot{display:grid;grid-template-columns:64px 1fr;align-items:center}.slot span{border-left:2px solid #3a3a3a;padding-left:14px}.ds .slot+.slot{border-top:1px dashed #333;padding-top:6px}.slot b{color:var(--bl2);min-width:56px}
 .note{margin-top:22px;border:2px solid var(--bl);padding:16px 18px;font-size:15px;color:#ddd}
 .pr{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:44px}
 .pc{background:rgba(255,255,255,.35);border:3px solid var(--bk);padding:34px 26px;text-align:center}
@@ -62,12 +62,13 @@ h2{font-size:clamp(40px,5.6vw,66px);text-transform:uppercase;margin-bottom:18px}
 .vis iframe{width:100%;height:380px;border:4px solid var(--bk)}
 footer{background:var(--bk);color:#bbb;border-top:4px solid var(--bl);padding:36px 0 100px;font-size:14px}footer .w{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}footer img{height:50px}
 .mb{display:none}
-@media(max-width:900px){.cgal{gap:8px}.coach{grid-template-columns:1fr}.cph{max-width:420px}.hero{padding:70px 0 50px;background-position:center}nav .lk{display:none}nav img{height:44px}.hg,.scg,.ow,.vis,.kick{grid-template-columns:1fr;gap:36px}
+@media(max-width:900px){.mhead{display:block}.dhead{display:none}nav .btn{padding:8px 10px;font-size:11px;letter-spacing:.3px}.day{grid-template-columns:1fr!important;gap:8px}.dn{color:#fff}.slot{grid-template-columns:62px 1fr}.cgal{gap:8px}.coach{grid-template-columns:1fr}.cph{max-width:420px}.hero{padding:70px 0 50px;background-position:center}nav .lk{display:none}nav img{height:44px}.hg,.scg,.ow,.vis,.kick{grid-template-columns:1fr;gap:36px}
 .cls,.pr,.rv{grid-template-columns:1fr}.svc{grid-template-columns:1fr 1fr}.svc div:nth-child(3){border-left:0}.svc div{font-size:20px;border-top:2px solid rgba(0,0,0,.2)}
 .gal{grid-template-columns:1fr 1fr;gap:10px}section{padding:70px 0}.hero{padding:40px 0 60px}.day{grid-template-columns:105px 1fr}
 .ph .free{left:10px}.mb{display:grid;grid-template-columns:1fr 1fr;position:fixed;bottom:0;left:0;right:0;z-index:60}
-.mb a{padding:16px;text-align:center;font-weight:900;text-transform:uppercase;font-size:14px;color:#fff}.mb a:first-child{background:var(--bk)}.mb a:last-child{background:var(--bl)}}
+.mb a{padding:11px;text-align:center;font-weight:900;text-transform:uppercase;font-size:12px;letter-spacing:.4px;color:#fff}.mb a:first-child{background:var(--bk)}.mb a:last-child{background:var(--bl)}}
 .cgal{display:grid;grid-template-columns:1.339fr .529fr 1fr;gap:16px;margin-top:40px;align-items:start}.cgal img{width:100%;height:auto;border:4px solid #fff;display:block}.q .stars{display:block;color:#ffc21a;font-size:20px;letter-spacing:3px;margin-top:8px}
+.mhead{display:none}.mhead h2{margin-bottom:20px}@media(max-width:900px){.mhead{display:block}.dhead{display:none}}
 </style><script>var GA_ID="G-S312T1828N",SITE="Heavy Hitters Gym",LIST="list-03";(function(){if(!GA_ID)return;var s=document.createElement('script');s.async=1;s.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config',GA_ID,{site_name:SITE,offer_list:LIST});document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="tel:"],a[href^="sms:"]');if(a)gtag('event',a.getAttribute('href').indexOf('tel:')===0?'call_click':'text_click',{site_name:SITE})},true);window.trackLead=function(){gtag('event','generate_lead',{site_name:SITE})}})();</script></head><body>
 <nav><div class="w"><a href="#top"><img src="logo.jpg" alt="Heavy Hitters Cardio Kickboxing Gym logo"></a>
 <div class="lk"><a href="#classes">Classes</a><a href="#schedule">Schedule</a><a href="#pricing">Pricing</a><a href="#visit">Visit</a></div>
@@ -90,8 +91,8 @@ footer{background:var(--bk);color:#bbb;border-top:4px solid var(--bl);padding:36
 <div class="pr"><div class="pc"><div class="ct">First class</div><div class="big st">FREE</div><p>New here? Your first class is on us.</p><a class="btn p" href="https://get.mndbdy.ly/7uveFBKd9tb" target="_blank" rel="noopener">Claim it</a></div>
 <div class="pc hot"><div class="ct">Drop-in</div><div class="big st">$15<small> / class</small></div><p>Come when it fits your week. Pay at the door.</p><a class="btn p" href="tel:+13133041039">Call to drop in</a></div>
 <div class="pc"><div class="ct">Memberships</div><div class="big st">Unlimited</div><p>Unlimited class packages on Mindbody. Cash App and Venmo accepted.</p><a class="btn o" href="https://get.mndbdy.ly/7uveFBKd9tb" target="_blank" rel="noopener">See options</a></div></div></div></section>
-<section class="dark"><div class="w ow coach"><div class="cph"><img src="coach-stage.jpg" alt="Vanessa Bernardo on stage at a national competition" loading="lazy"></div>
-<div><div class="k">Meet your coach</div><h2 class="st">Vanessa Bernardo</h2>
+<section class="dark"><div class="w ow coach"><div class="cph"><div class="mhead"><div class="k">Meet your coach</div><h2 class="st">Vanessa Bernardo</h2></div><img src="coach-stage.jpg" alt="Vanessa Bernardo on stage at a national competition" loading="lazy"></div>
+<div><div class="dhead"><div class="k">Meet your coach</div><h2 class="st">Vanessa Bernardo</h2></div>
 <p class="lead">IFBB Wellness Pro, personal trainer since she was 18, and mom to two daughters, Maria and Lydia. Vanessa grew up in Grosse Pointe, studied physical education at Wayne State, and built Heavy Hitters into a family on Mack Ave. When a fire hit the gym in 2020, she taught classes outdoors and rebuilt. Every class is fun, loud and welcoming, and you will leave drenched.</p>
 <ul><li>IFBB Wellness Pro</li><li>National champion in her division</li><li>Certified personal trainer for 20+ years</li><li>Proud mom of two daughters</li></ul>
 <div class="ctas" style="margin-top:26px"><a class="btn p" href="https://get.mndbdy.ly/7uveFBKd9tb" target="_blank" rel="noopener">Train with us</a></div></div></div><div class="w cgal"><img src="coach-news.jpg" alt="Grosse Pointe News: Heavy Hitters owner earns national title" loading="lazy"><img src="coach-prep.jpg" alt="Vanessa Bernardo at a competition" loading="lazy"><img src="coach-home.jpg" alt="Vanessa Bernardo" loading="lazy"></div></section>
