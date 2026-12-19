@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Melody ideas</title>
+<style>body{margin:0;background:#070b14;color:#e8eef8;font-family:system-ui,sans-serif;padding:24px}h1{margin:0 0 4px}p{color:#93a0b6;margin:0 0 18px}
+.card{background:#101827;border:1px solid #1f2a3d;border-radius:14px;padding:14px 16px;margin-bottom:14px}.top{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+button{background:#39ff9a;color:#05101c;border:0;border-radius:10px;font-weight:700;padding:10px 18px;font-size:15px;cursor:pointer}button.stop{background:#1f2a3d;color:#e8eef8}
+h2{margin:0;font-size:18px}.f{color:#93a0b6;font-size:14px}svg{width:100%;height:auto;display:block}</style></head><body>
+<h1>Your melody, 4 endings</h1><p>Your notes and timing. Green = melody, dim bars = the chord underneath. The chord changes when you land on D. Press Space to stop.</p>
+<div id="list"></div>
+<script>
+const N=['C','C#','D','Eb','E','F','F#','G','G#','A','Bb','B'];
+const mel=[[1.47,3.0,84],[3.0,4.4,83],[4.4,4.75,76],[4.75,5.45,81],[5.45,6.15,79],[6.15,6.95,72],[6.95,9.4,74]];
+const C=[48,60,64,67];
+const opts=[['Original: C stays','What you played. Open and hanging.',C,'C'],['Bb','Bold and nostalgic. My bet.',[46,58,62,65],'Bb'],['D major','Bright and hopeful.',[50,62,66,69],'D'],['Em with D on top','Soft and moody.',[52,59,64,67],'Em7']];
+let ac,live=[];
+function stop(){live.forEach(o=>{try{o.stop()}catch(e){}});live=[];document.querySelectorAll('.cur').forEach(l=>l.remove())}
+function play(i){stop();ac=ac||new AudioContext();const t0=ac.currentTime+.05,out=ac.createGain();out.gain.value=.25;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=2600;out.connect(f);f.connect(ac.destination);
+const notes=mel.map(([s,e,m])=>[s,e,m,1]).concat(C.map(m=>[0,6.95,m,.45]),opts[i][2].map(m=>[6.95,9.6,m,.45]));
+notes.forEach(([s,e,m,v])=>{[['triangle',1],['sine',.5]].forEach(([ty,a])=>{const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.value=440*2**((m-69)/12);g.gain.setValueAtTime(0,t0+s);g.gain.linearRampToValueAtTime(v*a*.5,t0+s+.02);g.gain.setTargetAtTime(v*a*.3,t0+s+.05,.4);g.gain.setTargetAtTime(0,t0+e,.15);o.connect(g);g.connect(out);o.start(t0+s);o.stop(t0+e+1);live.push(o)})});
+const svg=document.querySelectorAll('svg')[i],ln=document.createElementNS('http://www.w3.org/2000/svg','line');ln.setAttribute('class','cur');ln.setAttribute('y1',0);ln.setAttribute('y2',220);ln.setAttribute('stroke','#ffb23e');ln.setAttribute('stroke-width',2);svg.appendChild(ln);
+const st=performance.now();(function f(){if(!ln.isConnected)return;const s=(performance.now()-st)/1000;ln.setAttribute('x1',40+s*90);ln.setAttribute('x2',40+s*90);if(s<10.2)requestAnimationFrame(f);else ln.remove()})()}
+function roll(i){const lo=44,hi=88,H=240,y=m=>H-10-(m-lo)*(H-20)/(hi-lo),x=s=>40+s*90;let s='';
+for(let m=lo;m<=hi;m++)if(m%12==0)s+=`<line x1="40" x2="${x(10)}" y1="${y(m)}" y2="${y(m)}" stroke="#1f2a3d"/><text x="4" y="${y(m)+4}" fill="#5a6780" font-size="11">C${m/12-1}</text>`;
+s+=`<line x1="${x(6.95)}" x2="${x(6.95)}" y1="0" y2="${H}" stroke="#ffb23e" stroke-dasharray="4 4"/><text x="${x(6.95)+6}" y="14" fill="#ffb23e" font-size="12">${opts[i][3]} chord</text><text x="46" y="14" fill="#93a0b6" font-size="12">C chord</text>`;
+C.forEach(m=>s+=`<rect x="${x(0)}" y="${y(m)-4}" width="${x(6.95)-x(0)}" height="8" rx="3" fill="#4f7dff55"/>`);
+opts[i][2].forEach(m=>s+=`<rect x="${x(6.95)}" y="${y(m)-4}" width="${x(9.6)-x(6.95)}" height="8" rx="3" fill="#ffb23e66"/>`);
+mel.forEach(([a,b,m])=>s+=`<rect x="${x(a)}" y="${y(m)-6}" width="${x(b)-x(a)-2}" height="12" rx="4" fill="#39ff9a"/><text x="${x(a)+5}" y="${y(m)+4}" fill="#05101c" font-size="11" font-weight="700">${N[m%12]}</text>`);
+return `<svg viewBox="0 0 ${x(10)+10} ${H}">${s}</svg>`}
+document.getElementById('list').innerHTML=opts.map((o,i)=>`<div class="card"><div class="top"><button onclick="play(${i})">&#9654; Play</button><button class="stop" onclick="stop()">Stop</button><div><h2>${i}. ${o[0]}</h2><div class="f">${o[1]}</div></div></div>${roll(i)}</div>`).join('');
+addEventListener('keydown',e=>{if(e.key==' '){e.preventDefault();stop()}if(/^[0-3]$/.test(e.key))play(+e.key)});
+</script></body></html>
