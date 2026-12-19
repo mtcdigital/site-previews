@@ -20,9 +20,15 @@ const opts=[['Original: C stays','What you played. Open and hanging.',C,'C'],['B
 ['Abmaj7 with D','Most unusual. Floating, lush, a bit strange.',[44,51,55,60,62],'Abmaj7#11']];
 let ac,live=[];
 function stop(){live.forEach(o=>{try{o.stop()}catch(e){}});live=[];document.querySelectorAll('.cur').forEach(l=>l.remove())}
+function synth(c,i,t0,out){const notes=mel.map(([s,e,m])=>[s,e,m,1]).concat(C.map(m=>[0,6.95,m,.45]),opts[i][2].map(m=>[6.95,9.6,m,.45]));
+notes.forEach(([s,e,m,v])=>{[['triangle',1],['sine',.5]].forEach(([ty,a])=>{const o=c.createOscillator(),g=c.createGain();o.type=ty;o.frequency.value=440*2**((m-69)/12);g.gain.setValueAtTime(0,t0+s);g.gain.linearRampToValueAtTime(v*a*.5,t0+s+.02);g.gain.setTargetAtTime(v*a*.3,t0+s+.05,.4);g.gain.setTargetAtTime(0,t0+e,.15);o.connect(g);g.connect(out);o.start(t0+s);o.stop(t0+e+1);if(c===ac)live.push(o)})})}
+async function mp3(i,btn){btn.textContent='Making mp3...';try{if(!window.lamejs)await new Promise((r,j)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js';s.onload=r;s.onerror=j;document.head.appendChild(s)});
+const sr=44100,c=new OfflineAudioContext(1,sr*11,sr),out=c.createGain();out.gain.value=.25;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=2600;out.connect(f);f.connect(c.destination);synth(c,i,0.05,out);
+const d=(await c.startRendering()).getChannelData(0),i16=new Int16Array(d.length);for(let k=0;k<d.length;k++)i16[k]=Math.max(-1,Math.min(1,d[k]))*32767;
+const enc=new lamejs.Mp3Encoder(1,sr,192),parts=[];for(let k=0;k<i16.length;k+=1152){const b=enc.encodeBuffer(i16.subarray(k,k+1152));if(b.length)parts.push(b)}parts.push(enc.flush());
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(parts,{type:'audio/mpeg'}));a.download='melody-'+opts[i][3]+'.mp3';document.body.appendChild(a);a.click();a.remove();btn.textContent='Saved to Downloads'}catch(e){btn.textContent='Download failed, tap again'}}
 function play(i){stop();ac=ac||new AudioContext();const t0=ac.currentTime+.05,out=ac.createGain();out.gain.value=.25;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=2600;out.connect(f);f.connect(ac.destination);
-const notes=mel.map(([s,e,m])=>[s,e,m,1]).concat(C.map(m=>[0,6.95,m,.45]),opts[i][2].map(m=>[6.95,9.6,m,.45]));
-notes.forEach(([s,e,m,v])=>{[['triangle',1],['sine',.5]].forEach(([ty,a])=>{const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.value=440*2**((m-69)/12);g.gain.setValueAtTime(0,t0+s);g.gain.linearRampToValueAtTime(v*a*.5,t0+s+.02);g.gain.setTargetAtTime(v*a*.3,t0+s+.05,.4);g.gain.setTargetAtTime(0,t0+e,.15);o.connect(g);g.connect(out);o.start(t0+s);o.stop(t0+e+1);live.push(o)})});
+synth(ac,i,t0,out);
 const svg=document.querySelectorAll('svg')[i],ln=document.createElementNS('http://www.w3.org/2000/svg','line');ln.setAttribute('class','cur');ln.setAttribute('y1',0);ln.setAttribute('y2',220);ln.setAttribute('stroke','#ffb23e');ln.setAttribute('stroke-width',2);svg.appendChild(ln);
 const st=performance.now();(function f(){if(!ln.isConnected)return;const s=(performance.now()-st)/1000;ln.setAttribute('x1',40+s*90);ln.setAttribute('x2',40+s*90);if(s<10.2)requestAnimationFrame(f);else ln.remove()})()}
 function roll(i){const lo=36,hi=88,H=260,y=m=>H-10-(m-lo)*(H-20)/(hi-lo),x=s=>40+s*90;let s='';
@@ -32,6 +38,6 @@ C.forEach(m=>s+=`<rect x="${x(0)}" y="${y(m)-4}" width="${x(6.95)-x(0)}" height=
 opts[i][2].forEach(m=>s+=`<rect x="${x(6.95)}" y="${y(m)-4}" width="${x(9.6)-x(6.95)}" height="8" rx="3" fill="#ffb23e66"/>`);
 mel.forEach(([a,b,m])=>s+=`<rect x="${x(a)}" y="${y(m)-6}" width="${x(b)-x(a)-2}" height="12" rx="4" fill="#39ff9a"/><text x="${x(a)+5}" y="${y(m)+4}" fill="#05101c" font-size="11" font-weight="700">${N[m%12]}</text>`);
 return `<svg viewBox="0 0 ${x(10)+10} ${H}">${s}</svg>`}
-document.getElementById('list').innerHTML=opts.map((o,i)=>`<div class="card"><div class="top"><button onclick="play(${i})">&#9654; Play</button><button class="stop" onclick="stop()">Stop</button><div><h2>${i}. ${o[0]}</h2><div class="f">${o[1]}</div></div></div>${roll(i)}</div>`).join('');
+document.getElementById('list').innerHTML=opts.map((o,i)=>`<div class="card"><div class="top"><button onclick="play(${i})">&#9654; Play</button><button class="stop" onclick="stop()">Stop</button><button class="stop" onclick="mp3(${i},this)">&#11015; Download MP3</button><div><h2>${i}. ${o[0]}</h2><div class="f">${o[1]}</div></div></div>${roll(i)}</div>`).join('');
 addEventListener('keydown',e=>{if(e.key==' '){e.preventDefault();stop()}if(/^[0-9]$/.test(e.key))play(+e.key)});
 </script></body></html>
