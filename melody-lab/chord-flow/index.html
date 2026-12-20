@@ -16,8 +16,8 @@ h1{margin:0;font-size:20px;letter-spacing:.3px}
 .sub{color:var(--muted);font-size:14px;margin-top:2px}
 .stage{position:relative;margin:6px 0 0}
 canvas{display:block;width:100%;touch-action:manipulation}
-.now{position:absolute;left:0;right:0;top:10px;text-align:center;pointer-events:none}
-.now .name{font-size:54px;font-weight:800;line-height:1;text-shadow:0 0 18px rgba(255,255,255,.25)}
+.now{position:absolute;left:0;right:0;top:2px;text-align:center;pointer-events:none}
+.now .name{font-size:48px;font-weight:800;line-height:1;text-shadow:0 0 18px rgba(255,255,255,.25)}
 .now .feel{font-size:15px;font-weight:600;margin-top:4px}
 .now .next{font-size:13px;color:var(--muted);margin-top:2px}
 section{padding:10px 14px 4px}
@@ -288,8 +288,8 @@ function draw(){
   cx.font='600 12px -apple-system,sans-serif';cx.textAlign='left';
   for(let k=Math.floor(tMin/L());k*L()<=tMax;k++){
     const x=px+(k*L()-now)*pps;if(x<-2)continue;
-    cx.strokeStyle='rgba(255,255,255,.13)';cx.lineWidth=1;cx.beginPath();cx.moveTo(x,H*.24);cx.lineTo(x,H*.97);cx.stroke();
-    const nmK=S.prog[((k%n)+n)%n];cx.fillStyle=hexA(COL[CH[nmK][2]],.9);cx.fillText(nmK,x+4,H*.24+12);
+    cx.strokeStyle='rgba(255,255,255,.13)';cx.lineWidth=1;cx.beginPath();cx.moveTo(x,H*.27);cx.lineTo(x,H*.97);cx.stroke();
+    const nmK=S.prog[((k%n)+n)%n];cx.fillStyle=hexA(COL[CH[nmK][2]],.9);cx.fillText(nmK,x+4,H*.27+12);
   }
   // note lines
   for(let v=0;v<5;v++){
@@ -298,7 +298,7 @@ function draw(){
   }
   cx.shadowBlur=0;cx.globalAlpha=1;
   // playhead
-  cx.strokeStyle='rgba(255,255,255,.45)';cx.lineWidth=1.2;cx.beginPath();cx.moveTo(px,H*.24);cx.lineTo(px,H*.97);cx.stroke();
+  cx.strokeStyle='rgba(255,255,255,.45)';cx.lineWidth=1.2;cx.beginPath();cx.moveTo(px,H*.27);cx.lineTo(px,H*.97);cx.stroke();
   // sparkles that just played
   if(ac){while(plucks.length&&plucks[0].at<=ac.currentTime){const p=plucks.shift();const y=yOf(noteAt(p.v,now));for(let j=0;j<9;j++)parts.push({x:px,y,vx:-(.4+Math.random()*1.6),vy:(Math.random()-.5)*1.6,life:1,c:LCOL[p.v]});flash[p.v]=1}}
   parts=parts.filter(p=>(p.life-=.03)>0);
