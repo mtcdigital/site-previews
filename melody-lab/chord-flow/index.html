@@ -613,13 +613,13 @@ function drawEdit(){
     for(let v=0;v<5;v++)flash[v]*=.88;
   }
   // handles to drag chord lengths
-  for(let k=1;k<n;k++){const x=cols[k].x,act=drag&&drag.kind==='b'&&drag.k===k;cx.fillStyle=act?'#46e38a':'rgba(255,255,255,.85)';cx.beginPath();if(cx.roundRect)cx.roundRect(x-7,H-34,14,28,6);else cx.rect(x-7,H-34,14,28);cx.fill();
-    cx.strokeStyle='#06080c';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(x-2,H-27);cx.lineTo(x-2,H-13);cx.moveTo(x+2,H-27);cx.lineTo(x+2,H-13);cx.stroke()}
+  for(let k=1;k<n;k++){const x=cols[k].x,act=drag&&drag.kind==='b'&&drag.k===k;cx.fillStyle=act?'#46e38a':'rgba(255,255,255,.85)';cx.beginPath();if(cx.roundRect)cx.roundRect(x-8,H-22,16,20,6);else cx.rect(x-8,H-22,16,20);cx.fill();
+    cx.strokeStyle='#06080c';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(x-2,H-17);cx.lineTo(x-2,H-7);cx.moveTo(x+2,H-17);cx.lineTo(x+2,H-7);cx.stroke()}
   cx.font='700 11px -apple-system,sans-serif';
   for(let i=0;i<n;i++){const c=S.chords[i],tags=[];const f=fac(c);if(f!==1)tags.push(f+'x');if(c.dbl)tags.push('double');if(c.up>0)tags.push('+high '+Math.round(c.up*100)+'%');if(c.dn>0)tags.push('+low '+Math.round(c.dn*100)+'%');
     if(tags.length){cx.fillStyle='rgba(180,140,255,.95)';let tx=tags.join(' \u00b7 ');while(tx.length>3&&cx.measureText(tx).width>cols[i].w-10)tx=tx.slice(0,-2);cx.fillText(tx,cols[i].x+5,48)}}
   // where the next kept key goes
-  if(!playing&&kc.i<n){const x=slotX(kc.i,kc.j);cx.fillStyle=MELC;cx.beginPath();cx.moveTo(x-7,44);cx.lineTo(x+7,44);cx.lineTo(x,54);cx.closePath();cx.fill();cx.strokeStyle='rgba(126,249,255,.25)';cx.setLineDash([2,4]);cx.beginPath();cx.moveTo(x,56);cx.lineTo(x,H*.8);cx.stroke();cx.setLineDash([])}
+  if(!playing&&kc.i<n){const x=slotX(kc.i,kc.j);cx.fillStyle=MELC;cx.beginPath();cx.moveTo(x-7,56);cx.lineTo(x+7,56);cx.lineTo(x,66);cx.closePath();cx.fill();cx.strokeStyle='rgba(126,249,255,.25)';cx.setLineDash([2,4]);cx.beginPath();cx.moveTo(x,68);cx.lineTo(x,H*.8);cx.stroke();cx.setLineDash([])}
   // playhead
   if(playing||now>0){const p=locate(now),c=cols[p.i],x=c.x+p.local/durs[p.i]*c.w;cx.strokeStyle='rgba(255,255,255,.55)';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(x,40);cx.lineTo(x,H-4);cx.stroke()}
   // note being dragged: letter + feeling
