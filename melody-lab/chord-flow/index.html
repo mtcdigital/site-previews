@@ -267,7 +267,7 @@ const cv=$('cv'),cx=cv.getContext('2d');let W=0,H=0,DPR=1;
 function size(){DPR=Math.min(2,window.devicePixelRatio||1);W=cv.clientWidth;H=Math.round(Math.min(window.innerHeight*.58,520));cv.style.height=H+'px';cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0)}
 addEventListener('resize',size);
 const LCOL=['#ff4b4b','#ff8a3d','#ffb547','#ffe08a','#ffffff'];
-const yOf=m=>H*.93-(m-33)/(84-33)*(H*.93-H*.28);
+const yOf=m=>m>=52?H*.72-(m-52)/(82-52)*(H*.72-H*.31):H*.95-(m-31)/(52-31)*(H*.95-H*.77);
 const nn=m=>{m=Math.round(m);return NAMES[((m%12)+12)%12]+(Math.floor(m/12)-1)};
 let parts=[];
 function draw(){
@@ -311,7 +311,7 @@ function draw(){
     cx.beginPath();cx.arc(px,y,r,0,Math.PI*2);cx.fillStyle=LCOL[v];cx.shadowColor=LCOL[v];cx.shadowBlur=14+flash[v]*20;cx.fill();cx.shadowBlur=0;
   }
   const order=[0,1,2,3,4].sort((a,b)=>ys[a]-ys[b]);let lastY=-99;
-  for(const v of order){let ly=Math.max(ys[v]+4,lastY+14);lastY=ly;cx.fillStyle=LCOL[v];cx.fillText(nn(noteAt(v,now)),px+10,Math.min(ly,H-4))}
+  cx.lineWidth=4;cx.strokeStyle='rgba(6,8,12,.9)';for(const v of order){let ly=Math.max(ys[v]+4,lastY+14);lastY=ly;const tx=nn(noteAt(v,now)),yy=Math.min(ly,H-4);cx.strokeText(tx,px+13,yy);cx.fillStyle=LCOL[v];cx.fillText(tx,px+13,yy)}
   // header text
   const cur=S.prog[idxAt(now)],nxt=S.prog[(idxAt(now)+1)%n];
   if($('nm').textContent!==cur){$('nm').textContent=cur;$('fl').textContent=CH[cur][3];$('fl').style.color=COL[CH[cur][2]];[...$('strip').children].forEach((c,i)=>c.classList.toggle('on',i===idxAt(now)))}
