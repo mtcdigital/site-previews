@@ -2,11 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Melody lab</title>
 <meta name="claude:search" content="A dark music playground for writing melodies by feel, with every view on one page and linked. A vertical keyboard holds notes so they keep ringing, glowing lines slide as chords change, and the circle of fifths, melody bars and a coach panel all update as you play, suggesting which key to move next for a happy, longing, tense or dreamy feeling. Like a guided chord feelings tutor or Hookpad-style songwriting sketchpad.">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+#mbar,.phone-help{display:none}
 :root{color-scheme:dark;--bg:#070b14;--panel:#101827;--line:#1f2a3d;--ink:#e8eef8;--dim:#93a0b6;--green:#39ff9a;--amber:#ffb23e;--blue:#4fa8ff;--red:#ff5a5a}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -94,12 +96,31 @@ svg text{font:600 13px Inter,sans-serif;pointer-events:none}
 .tip{font-size:13px;color:var(--dim)}.tip b{color:var(--ink)}
 @media(max-width:1100px){.stage{grid-template-columns:290px minmax(0,1fr)}.lower{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:620px){.stage{grid-template-columns:minmax(0,1fr)}.kw{grid-template-columns:100px minmax(0,1fr)}.tags{left:110px}.cn b{font-size:24px}h1{font-size:22px}}
+@media(max-width:620px){
+.top{position:static}
+.keys-help,.pc-only{display:none}
+.phone-help{display:block;order:-1;flex:1 1 100%;font-size:13px;line-height:1.45;color:var(--dim);background:#0b1220;border:1px solid var(--line);border-radius:10px;padding:8px 12px}.phone-help b{color:var(--ink)}
+.top>label,.top>select,.top>button,.top>.lbtn{flex:1 1 auto}
+.stage>.mid:nth-child(2){order:1}.stage>.kw{order:2}.stage>.mid:nth-child(3){order:3}
+.kw{grid-template-columns:150px minmax(0,1fr)}
+.k{height:34px;font-size:12px;padding:0 8px}
+.gl{background:repeating-linear-gradient(#0b1220 0 35px,#0e1626 35px 36px)}
+.tags{left:160px}.tag{height:32px;margin-top:-16px;font-size:12px}.ln{width:30px}
+.vtabs button{min-height:44px;flex:1 1 auto}
+.pads{height:220px}
+.cmset button{min-height:40px}
+main{padding-bottom:96px}
+#mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:rgba(7,11,20,.94);border-top:1px solid var(--line);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#mbar button{flex:1 1 0;min-height:50px;padding:0 4px;font-size:14px}
+#mbar button.sel{background:var(--green);color:#05101c;border-color:var(--green)}
+#mbp{background:var(--amber);color:#05101c;border-color:var(--amber)}#mbp.sel{background:var(--green);border-color:var(--green)}
+}
 @media(prefers-reduced-motion:reduce){.k,.ln{transition:none}}
 </style>
 </head>
 <body>
 <main>
-<div class="top"><div class="keys-help"><b>Keyboard:</b> <span>Letter = <b>1 note</b></span><span>Hold <b>=</b> + letter = <b>major chord</b>, happy (outer ring)</span><span>Hold <b>-</b> + letter = <b>minor chord</b>, moody (inner ring)</span><span><b>Double tap the letter</b> = the chord stays</span><span class="cmset">Or set letters to play: <button id="cm1" class="sel" title="Key: `">1 note <kbd>`</kbd></button><button id="cmM" title="Key: =">Major <kbd>=</kbd></button><button id="cmm" title="Key: -">Minor <kbd>-</kbd></button> tap to lock, hold for a moment</span><span>Double tap = keep</span><span>Space = pause, double space = clear</span></div><h1>Melody lab</h1>
+<div class="top"><div class="keys-help"><b>Keyboard:</b> <span>Letter = <b>1 note</b></span><span>Hold <b>=</b> + letter = <b>major chord</b>, happy (outer ring)</span><span>Hold <b>-</b> + letter = <b>minor chord</b>, moody (inner ring)</span><span><b>Double tap the letter</b> = the chord stays</span><span class="cmset">Or set letters to play: <button id="cm1" class="sel" title="Key: `">1 note <kbd>`</kbd></button><button id="cmM" title="Key: =">Major <kbd>=</kbd></button><button id="cmm" title="Key: -">Minor <kbd>-</kbd></button> tap to lock, hold for a moment</span><span>Double tap = keep</span><span>Space = pause, double space = clear</span></div><div class="phone-help"><b>Tap a key</b> to add it. It keeps ringing. Tap it again to drop it. Pick <b>Major</b> or <b>Minor</b> at the bottom, then tap a key to play that chord. Tap a circle slice or any colored tag to try it. No sound? Turn the volume up.</div><h1>Melody lab</h1>
 <label>Key <select id="key"></select></label>
 <select id="mode"><option value="major">Major</option><option value="minor">Minor</option></select>
 <button id="rec">&#9679; Record</button><button id="humlive" style="border-color:var(--amber);color:var(--amber)">&#127908; Hum live</button><label class="lbtn" for="hum">Hum from a file</label><input type="file" id="hum" accept="audio/*" hidden><button id="tapmode" title="What tapping an empty key does">Tap: slide nearest key</button><button id="pause">Pause sound</button><button id="clear">Clear keys</button></div>
@@ -115,7 +136,7 @@ svg text{font:600 13px Inter,sans-serif;pointer-events:none}
 <div class="bars"><div class="pads" id="pads"></div><div class="strip" id="strip"></div><div class="row"><button id="play">Play melody</button><button id="undo">Undo</button><button id="mclear">Clear</button></div></div></div>
 <div class="mid"><h2 style="margin:4px">Shape finder</h2><div class="circ"><svg id="tz" viewBox="0 0 470 230" width="100%" role="img" aria-label="Chord map, each triangle is a chord"></svg></div><p class="tip" style="margin:0 4px">Chord map: each triangle is a chord. Triangles that touch share 2 notes, so moving to one is <b>moving just one key</b>.</p><p class="tip" style="margin:0 4px">Green dots are the notes you hold. Glowing triangles are your chord and the one-key moves from it.</p></div>
 </div>
-<div class="legend"><span><i style="background:var(--amber)"></i>Longing</span><span><i style="background:var(--blue)"></i>Sad or moody</span><span><i style="background:#c08bff"></i>Tension or waiting</span><span><i style="background:var(--green)"></i>Happy or home</span><span><b style="color:var(--blue)">Computer keys:</b> hold 1 to 9 to hear a tag's note on top of your chord, let go and it disappears. Every key on the screen keyboard has a letter on it: hold that letter to hear it, <b>double tap</b> it to keep the note, double tap again to drop it. <b>Space</b> pauses, <b>double tap space</b> clears all keys. Hold <b>-</b> + letter plays the moody chord on that note (inner ring). Hold <b>=</b> + letter plays the happy chord (outer ring). Double tap the letter to keep the chord. Blue keys are temporary. Tap a blue key on the screen to keep it.</span><span>Tap any tag to try it. Keyboard tags change one key. Circle tags move to a new chord. Melody tags are notes to sing on top.</span></div>
+<div class="legend"><span><i style="background:var(--amber)"></i>Longing</span><span><i style="background:var(--blue)"></i>Sad or moody</span><span><i style="background:#c08bff"></i>Tension or waiting</span><span><i style="background:var(--green)"></i>Happy or home</span><span class="pc-only"><b style="color:var(--blue)">Computer keys:</b> hold 1 to 9 to hear a tag's note on top of your chord, let go and it disappears. Every key on the screen keyboard has a letter on it: hold that letter to hear it, <b>double tap</b> it to keep the note, double tap again to drop it. <b>Space</b> pauses, <b>double tap space</b> clears all keys. Hold <b>-</b> + letter plays the moody chord on that note (inner ring). Hold <b>=</b> + letter plays the happy chord (outer ring). Double tap the letter to keep the chord. Blue keys are temporary. Tap a blue key on the screen to keep it.</span><span>Tap any tag to try it. Keyboard tags change one key. Circle tags move to a new chord. Melody tags are notes to sing on top.</span></div>
 <details id="more"><summary>Show more: chords in your key, lessons, saved takes, tools, jumps</summary><div class="lower">
 <div class="card"><h2>Chords in your key</h2><div class="chips" id="pal"></div></div>
 <div class="card"><h2>Guided lessons</h2><div class="chips" id="lessons"></div><div class="say" id="say"></div><div class="row"><button id="back">Back</button><button id="again">Play step</button><button id="next" style="background:var(--green);color:#05101c;border-color:var(--green)">Next</button></div><div class="dots" id="dots"></div></div>
@@ -131,6 +152,15 @@ svg text{font:600 13px Inter,sans-serif;pointer-events:none}
 </div>
 </details>
 </main>
+<div id="mbar" aria-label="Phone controls"><button id="mb1" class="sel">1 note</button><button id="mbM">Major</button><button id="mbm">Minor</button><button id="mbp">Pause</button><button id="mbc">Clear</button></div>
+<script>/* iPhone sound fix: plays through the silent switch and wakes the audio on the first tap */
+(function(){var el=null,url=null;function sess(t){try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}}sess('playback');
+function silent(){var sr=8000,n=sr,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=function(o,s){for(var i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);for(var i=0;i<n;i++)v.setInt16(44+i*2,i%2?1:-1,true);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+window.audioSessionType=sess;
+window.unlockAudio=function(ctx){if(window.audioSessionBusy)return;sess('playback');try{if(!el){url=url||silent();el=document.createElement('audio');el.src=url;el.loop=true;el.setAttribute('playsinline','');el.setAttribute('webkit-playsinline','');el.preload='auto';el.volume=0.01}if(el.paused&&!document.hidden){var p=el.play();if(p&&p.catch)p.catch(function(){})}}catch(e){}
+if(ctx&&ctx.state!=='running'){try{var r=ctx.resume();if(r&&r.catch)r.catch(function(){})}catch(e){}}};
+document.addEventListener('visibilitychange',function(){if(document.hidden&&el)el.pause()});})();
+</script>
 <script>if(!window.claude)window.claude={use:async n=>n==='downloads'?{save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.appendChild(a);a.click();a.remove()}}:null};</script>
 
 <script>
@@ -164,7 +194,8 @@ const LES=[
 const st={key:0,mode:'major',l:0,i:0,mel:[]};
 let slide=true,ac,out,held=new Map(),chg=new Set(),lines=[],paused=false,path=[],last='';
 const $=id=>document.getElementById(id),pc=m=>((m%12)+12)%12;
-const A=()=>{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=2400;out=ac.createGain();out.gain.value=paused?0:.7;out.connect(f);f.connect(ac.destination)}if(ac.state=='suspended')ac.resume();return ac};
+const A=()=>{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=2400;out=ac.createGain();out.gain.value=paused?0:.7;out.connect(f);f.connect(ac.destination)}if(ac.state!=='running'){try{const r=ac.resume();r&&r.catch&&r.catch(()=>{})}catch(e){}}if(window.unlockAudio)unlockAudio(ac);return ac};
+['touchend','pointerup','click','keydown'].forEach(t=>addEventListener(t,()=>{if(!ac||ac.state!=='running')A();else if(window.unlockAudio)unlockAudio(ac)},{capture:true,passive:true}));
 const hz=m=>440*2**((m-69)/12);
 function voice(m,dur){const c=A(),g=c.createGain(),t=c.currentTime,os=[-4,4].map(d=>{const o=c.createOscillator();o.type='triangle';o.frequency.value=hz(m);o.detune.value=d;o.connect(g);o.start();return o});const s=c.createOscillator(),sg=c.createGain();s.type='sine';s.frequency.value=hz(m)/2;sg.gain.value=.35;s.connect(sg).connect(g);s.start();os.push(s);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.08,t+.08);g.connect(out);
 if(dur){g.gain.exponentialRampToValueAtTime(.001,t+dur);os.forEach(o=>o.stop(t+dur+.05))}return{g,os}}
@@ -281,6 +312,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,path,poly
 if(d.view){document.querySelectorAll('.vtabs button').forEach(b=>b.classList.toggle('sel',b===t));['wheel','clock','ruler','color'].forEach(v=>$('v-'+v).hidden=v!==d.view);return}
 if(d.rm){toggle(+d.rm);return}
 if(d.m&&tmp.has(+d.m)){tmp.delete(+d.m);Object.keys(down).forEach(k=>down[k]=down[k].filter(x=>x!=+d.m));update()}
+else if(d.m&&cm){const m=+d.m,ns=(cm=='m'?[m,m+3,m+7]:[m,m+4,m+7]).filter(x=>x>=LO&&x<=HI),old=[...held.keys()];set(ns,ns.filter(x=>!old.includes(x)))}
 else if(d.m){const m=+d.m,cur=[...held.keys()];if(slide&&!held.has(m)&&cur.length>=3){const near=cur.filter(x=>Math.abs(x-m)<=2).sort((a,b)=>Math.abs(a-m)-Math.abs(b-m))[0];if(near!=null){off(near);on(m);chg=new Set([m]);update();return}}toggle(m)}
 else if(d.tz){const [r,q]=d.tz.split(','),c={r:+r,q},ns=vo(c),old=[...held.keys()];set(ns,ns.filter(m=>!old.includes(m)))}
 else if(d.p){const x=PAL[st.mode][+d.p];const c={r:pc(st.key+x[1]),q:x[2]},ns=vo(c),old=[...held.keys()];set(ns,ns.filter(m=>!old.includes(m)))}
@@ -292,9 +324,11 @@ else if(d.i){const m=noteM(+d.i);if(melTop!=null&&melTop!==m&&held.has(melTop))o
 else if(d.v){const x=IVS[+d.v],b=LO+pc(st.key-7)+5;set([b,b+x[0]],[b+x[0]])}});
 $('key').onchange=e=>{st.key=+e.target.value;update()};$('mode').onchange=e=>{st.mode=e.target.value;update()};
 $('spin').onchange=()=>update();
+$('mb1').onclick=()=>setCm('');$('mbM').onclick=()=>setCm('M');$('mbm').onclick=()=>setCm('m');$('mbc').onclick=()=>$('clear').click();
 $('cm1').onclick=()=>setCm('');$('cmM').onclick=()=>setCm('M');$('cmm').onclick=()=>setCm('m');
 $('tapmode').onclick=()=>{slide=!slide;$('tapmode').textContent=slide?'Tap: slide nearest key':'Tap: add a key';$('tapmode').classList.toggle('add',!slide)};
-$('pause').onclick=()=>{paused=!paused;A();out.gain.setTargetAtTime(paused?0:.7,ac.currentTime,.05);$('pause').textContent=paused?'Resume sound':'Pause sound';$('pause').classList.toggle('paused',paused)};
+$('pause').onclick=()=>{paused=!paused;A();out.gain.setTargetAtTime(paused?0:.7,ac.currentTime,.05);$('pause').textContent=paused?'Resume sound':'Pause sound';$('pause').classList.toggle('paused',paused);$('mbp').textContent=paused?'Resume':'Pause';$('mbp').classList.toggle('sel',paused)};
+$('mbp').onclick=()=>$('pause').click();
 $('clear').onclick=()=>{melTop=null;path=[];last='';set([],[])};
 $('next').onclick=()=>{const n=LES[st.l].s.length;if(st.i<n-1)st.i++;else{st.l=(st.l+1)%LES.length;st.i=0}lesson(1)};
 $('back').onclick=()=>{if(st.i>0)st.i--;else if(st.l>0){st.l--;st.i=LES[st.l].s.length-1}lesson(1)};
@@ -335,10 +369,10 @@ return{kind:'hum',notes:merged,ch,key:bk,mode:bm}}
 async function humBuf(buf){take=analyze(buf);if(take.notes.length){st.key=take.key;st.mode=take.mode;$('key').value=st.key;$('mode').value=st.mode;update()}showTake()}
 let mrec=null;$('humlive').onclick=async()=>{const b=$('humlive');if(mrec){mrec.stop();return}
 $('humcard').hidden=false;$('humchords').innerHTML='';$('humnotes').innerHTML='';$('humtitle').textContent='Asking for your microphone...';$('humtip').textContent='';
-let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(err){$('humtitle').textContent='The microphone is blocked on this page';$('humtip').textContent='Claude pages can\'t always use the mic. Record a voice memo on your phone or Mac and use "Hum from a file" instead.';return}
+window.audioSessionBusy=true;if(window.audioSessionType)audioSessionType('play-and-record');let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(err){window.audioSessionBusy=false;if(window.audioSessionType)audioSessionType('playback');$('humtitle').textContent='The microphone is blocked on this page';$('humtip').textContent='Claude pages can\'t always use the mic. Record a voice memo on your phone or Mac and use "Hum from a file" instead.';return}
 const chunks=[];mrec=new MediaRecorder(stream);mrec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
-mrec.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());mrec=null;b.innerHTML='&#127908; Hum live';b.style.background='';b.style.color='var(--amber)';$('humtitle').textContent='Listening to your hum...';
-try{const buf=await A().decodeAudioData(await new Blob(chunks).arrayBuffer());await humBuf(buf)}catch(err){$('humtitle').textContent='Could not read that recording';$('humtip').textContent='Try again, a little louder and closer to the mic.'}};
+const mt=mrec.mimeType;mrec.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());mrec=null;window.audioSessionBusy=false;if(window.audioSessionType)audioSessionType('playback');b.innerHTML='&#127908; Hum live';b.style.background='';b.style.color='var(--amber)';$('humtitle').textContent='Listening to your hum...';
+try{const buf=await A().decodeAudioData(await new Blob(chunks,mt?{type:mt}:{}).arrayBuffer());await humBuf(buf)}catch(err){$('humtitle').textContent='Could not read that recording';$('humtip').textContent='Try again, a little louder and closer to the mic.'}};
 mrec.start();b.innerHTML='&#9632; Stop humming';b.style.background='var(--amber)';b.style.color='#05101c';$('humtitle').textContent='Recording... hum your melody, then tap Stop humming';$('humtip').textContent='Hum clear, steady notes. One note at a time works best.'};
 $('hum').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('humcard').hidden=false;$('humtitle').textContent='Listening to your hum...';$('humtip').textContent='';$('humchords').innerHTML='';$('humnotes').innerHTML='';
 try{const buf=await A().decodeAudioData(await f.arrayBuffer());take=analyze(buf);if(take.notes.length){st.key=take.key;st.mode=take.mode;$('key').value=st.key;$('mode').value=st.mode;update()}showTake()}catch(err){$('humtitle').textContent='That file would not open';$('humtip').textContent='Try a voice memo saved as m4a, mp3 or wav.'}};
@@ -373,7 +407,7 @@ let modS=false,modA=false,pendBase=null;const downBase={};
 function retarget(k){const b=downBase[k];if(b==null)return;const want=((modS||cm=='m')?[b,b+3,b+7]:(modA||cm=='M')?[b,b+4,b+7]:[b]).filter(m=>m>=LO&&m<=HI),cur=down[k]||[];cur.forEach(m=>{if(!want.includes(m)&&tmp.has(m)){tmp.delete(m);off(m)}});const mine=cur.filter(m=>want.includes(m));want.forEach(m=>{if(!held.has(m)){on(m);tmp.add(m);mine.push(m)}});down[k]=mine;chg=new Set(want);update()}
 let lastSp=0;const lastTap={},keptNow=new Set();
 let cm='',cmHold=null,cmUsed=false,cmPrev='',cmOff=false;const CMK={Minus:'m',Equal:'M',Backquote:''};
-function setCm(v){cm=v;['','M','m'].forEach(x=>$('cm'+(x||'1')).classList.toggle('sel',cm==x));Object.keys(downBase).forEach(retarget)}
+function setCm(v){cm=v;['','M','m'].forEach(x=>{$('cm'+(x||'1')).classList.toggle('sel',cm==x);$('mb'+(x||'1')).classList.toggle('sel',cm==x)});Object.keys(downBase).forEach(retarget)}
 addEventListener('keydown',e=>{if(!(e.code in CMK)||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;const v=CMK[e.code];cmHold=e.code;cmUsed=false;cmPrev=cm;cmOff=v!==''&&cm==v;if(!cmOff)setCm(v)},true);
 addEventListener('keyup',e=>{if(e.code!==cmHold)return;e.stopImmediatePropagation();cmHold=null;if(cmUsed)setCm(cmPrev);else if(cmOff)setCm('')},true);
 addEventListener('keydown',e=>{if(e.key==' '&&!e.repeat&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();document.activeElement?.blur?.();const now=performance.now();if(now-lastSp<350){$('pause').click();if(paused)$('pause').click();$('clear').click();lastSp=0}else{$('pause').click();lastSp=now}return}

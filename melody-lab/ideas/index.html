@@ -1,9 +1,19 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Melody ideas</title>
-<style>body{margin:0;background:#070b14;color:#e8eef8;font-family:system-ui,sans-serif;padding:24px}h1{margin:0 0 4px}p{color:#93a0b6;margin:0 0 18px}
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Melody ideas</title>
+<style>html{touch-action:manipulation;-webkit-text-size-adjust:100%}.phone{display:none}body{margin:0;background:#070b14;color:#e8eef8;font-family:system-ui,sans-serif;padding:24px}h1{margin:0 0 4px}p{color:#93a0b6;margin:0 0 18px}
 .card{background:#101827;border:1px solid #1f2a3d;border-radius:14px;padding:14px 16px;margin-bottom:14px}.top{display:flex;align-items:center;gap:12px;margin-bottom:8px}
 button{background:#39ff9a;color:#05101c;border:0;border-radius:10px;font-weight:700;padding:10px 18px;font-size:15px;cursor:pointer}button.stop{background:#1f2a3d;color:#e8eef8}
-h2{margin:0;font-size:18px}.f{color:#93a0b6;font-size:14px}svg{width:100%;height:auto;display:block}</style></head><body>
+h2{margin:0;font-size:18px}.f{color:#93a0b6;font-size:14px}svg{width:100%;height:auto;display:block}@media(max-width:620px){body{padding:14px 12px 40px}h1{font-size:24px}.top{flex-wrap:wrap;gap:8px}.top>div{flex:1 1 100%;order:-1}.top button{flex:1 1 auto;min-height:48px;padding:10px 8px}.card{padding:12px}.phone{display:block}}
+</style><script>/* iPhone sound fix: plays through the silent switch and wakes the audio on the first tap */
+(function(){var el=null,url=null;function sess(t){try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}}sess('playback');
+function silent(){var sr=8000,n=sr,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=function(o,s){for(var i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);for(var i=0;i<n;i++)v.setInt16(44+i*2,i%2?1:-1,true);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+window.audioSessionType=sess;
+window.unlockAudio=function(ctx){if(window.audioSessionBusy)return;sess('playback');try{if(!el){url=url||silent();el=document.createElement('audio');el.src=url;el.loop=true;el.setAttribute('playsinline','');el.setAttribute('webkit-playsinline','');el.preload='auto';el.volume=0.01}if(el.paused&&!document.hidden){var p=el.play();if(p&&p.catch)p.catch(function(){})}}catch(e){}
+if(ctx&&ctx.state!=='running'){try{var r=ctx.resume();if(r&&r.catch)r.catch(function(){})}catch(e){}}};
+document.addEventListener('visibilitychange',function(){if(document.hidden&&el)el.pause()});})();
+</script>
+</head><body>
 <h1>Your melody, 12 endings</h1><p>Your notes and timing. Green = melody, dim bars = the chord underneath. The chord changes when you land on D. Press Space to stop. Endings 4 to 11 are the less obvious, unresolved ones that lean toward longing.</p>
+<p class="phone">Tap Play. No sound? Turn the volume up.</p>
 <div id="list"></div>
 <script>
 const N=['C','C#','D','Eb','E','F','F#','G','G#','A','Bb','B'];
@@ -23,11 +33,11 @@ function stop(){live.forEach(o=>{try{o.stop()}catch(e){}});live=[];document.quer
 function synth(c,i,t0,out){const notes=mel.map(([s,e,m])=>[s,e,m,1]).concat(C.map(m=>[0,6.95,m,.45]),opts[i][2].map(m=>[6.95,9.6,m,.45]));
 notes.forEach(([s,e,m,v])=>{[['triangle',1],['sine',.5]].forEach(([ty,a])=>{const o=c.createOscillator(),g=c.createGain();o.type=ty;o.frequency.value=440*2**((m-69)/12);g.gain.setValueAtTime(0,t0+s);g.gain.linearRampToValueAtTime(v*a*.5,t0+s+.02);g.gain.setTargetAtTime(v*a*.3,t0+s+.05,.4);g.gain.setTargetAtTime(0,t0+e,.15);o.connect(g);g.connect(out);o.start(t0+s);o.stop(t0+e+1);if(c===ac)live.push(o)})})}
 async function mp3(i,btn){btn.textContent='Making mp3...';try{if(!window.lamejs)await new Promise((r,j)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js';s.onload=r;s.onerror=j;document.head.appendChild(s)});
-const sr=44100,c=new OfflineAudioContext(1,sr*11,sr),out=c.createGain();out.gain.value=.25;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=2600;out.connect(f);f.connect(c.destination);synth(c,i,0.05,out);
+const sr=44100,c=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,sr*11,sr),out=c.createGain();out.gain.value=.25;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=2600;out.connect(f);f.connect(c.destination);synth(c,i,0.05,out);
 const d=(await c.startRendering()).getChannelData(0),i16=new Int16Array(d.length);for(let k=0;k<d.length;k++)i16[k]=Math.max(-1,Math.min(1,d[k]))*32767;
 const enc=new lamejs.Mp3Encoder(1,sr,192),parts=[];for(let k=0;k<i16.length;k+=1152){const b=enc.encodeBuffer(i16.subarray(k,k+1152));if(b.length)parts.push(b)}parts.push(enc.flush());
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(parts,{type:'audio/mpeg'}));a.download='melody-'+opts[i][3]+'.mp3';document.body.appendChild(a);a.click();a.remove();btn.textContent='Saved to Downloads'}catch(e){btn.textContent='Download failed, tap again'}}
-function play(i){stop();ac=ac||new AudioContext();const t0=ac.currentTime+.05,out=ac.createGain();out.gain.value=.25;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=2600;out.connect(f);f.connect(ac.destination);
+function play(i){stop();ac=ac||new (window.AudioContext||window.webkitAudioContext)();unlockAudio(ac);const t0=ac.currentTime+.05,out=ac.createGain();out.gain.value=.25;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=2600;out.connect(f);f.connect(ac.destination);
 synth(ac,i,t0,out);
 const svg=document.querySelectorAll('svg')[i],ln=document.createElementNS('http://www.w3.org/2000/svg','line');ln.setAttribute('class','cur');ln.setAttribute('y1',0);ln.setAttribute('y2',220);ln.setAttribute('stroke','#ffb23e');ln.setAttribute('stroke-width',2);svg.appendChild(ln);
 const st=performance.now();(function f(){if(!ln.isConnected)return;const s=(performance.now()-st)/1000;ln.setAttribute('x1',40+s*90);ln.setAttribute('x2',40+s*90);if(s<10.2)requestAnimationFrame(f);else ln.remove()})()}
