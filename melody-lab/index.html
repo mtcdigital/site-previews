@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Melody lab</title>
+<meta http-equiv="Cache-Control" content="no-cache">
 <meta name="claude:search" content="A dark music playground for writing melodies by feel, with every view on one page and linked. A vertical keyboard holds notes so they keep ringing, glowing lines slide as chords change, and the circle of fifths, melody bars and a coach panel all update as you play, suggesting which key to move next for a happy, longing, tense or dreamy feeling. Like a guided chord feelings tutor or Hookpad-style songwriting sketchpad.">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -124,7 +125,7 @@ main{padding-bottom:96px}
 </head>
 <body>
 <main>
-<div class="top"><div class="keys-help"><b>Keyboard:</b> <span>Letter = <b>1 note</b></span><span>Hold <b>=</b> + letter = <b>major chord</b>, happy (outer ring)</span><span>Hold <b>-</b> + letter = <b>minor chord</b>, moody (inner ring)</span><span><b>Double tap the letter</b> = the chord stays</span><span class="cmset">Or set letters to play: <button id="cm1" class="sel" title="Key: `">1 note <kbd>`</kbd></button><button id="cmM" title="Key: =">Major <kbd>=</kbd></button><button id="cmm" title="Key: -">Minor <kbd>-</kbd></button> tap to lock, hold for a moment</span><span>Double tap = keep</span><span>Space = pause, double space = clear</span></div><div class="phone-help"><b>Tap a key</b> to add it. It keeps ringing. Tap it again to drop it. Pick <b>Major</b> or <b>Minor</b> at the bottom, then tap a key to play that chord. On the circle, <b>tap</b> a slice to hear its note on top of your chord, <b>press hard or hold</b> it to keep the note or play its major or minor chord. Tap any colored tag to try it. No sound? Turn the volume up.</div><h1>Melody lab</h1>
+<div class="top"><div class="keys-help"><b>Keyboard:</b> <span>Letter = <b>1 note</b></span><span>Hold <b>=</b> + letter = <b>major chord</b>, happy (outer ring)</span><span>Hold <b>-</b> + letter = <b>minor chord</b>, moody (inner ring)</span><span><b>Double tap the letter</b> = the chord stays</span><span class="cmset">Or set letters to play: <button id="cm1" class="sel" title="Key: `">1 note <kbd>`</kbd></button><button id="cmM" title="Key: =">Major <kbd>=</kbd></button><button id="cmm" title="Key: -">Minor <kbd>-</kbd></button> tap to lock, hold for a moment</span><span>Double tap = keep</span><span>Space = pause, double space = clear</span></div><div class="phone-help"><b>Tap a key</b> to add it. It keeps ringing. Tap it again to drop it. Pick <b>Major</b> or <b>Minor</b> at the bottom, then tap a key to play that chord. On the circle, <b>tap</b> a slice to hear its note on top of your chord, <b>press hard or hold</b> it to keep the note or play its major or minor chord. Tap any colored tag to try it. No sound? Turn the volume up.</div><h1>Melody lab <small id="ver" style="font:600 12px Inter,sans-serif;color:var(--dim);vertical-align:middle">v28</small></h1>
 <label>Key <select id="key"></select></label>
 <select id="mode"><option value="major">Major</option><option value="minor">Minor</option></select>
 <button id="rec">&#9679; Record</button><button id="humlive" style="border-color:var(--amber);color:var(--amber)">&#127908; Hum live</button><label class="lbtn" for="hum">Hum from a file</label><input type="file" id="hum" accept="audio/*" hidden><button id="tapmode" title="What tapping an empty key does">Tap: slide nearest key</button><button id="pause">Pause sound</button><button id="clear">Clear keys</button></div>
@@ -328,7 +329,7 @@ else if(d.i){const m=noteM(+d.i);if(melTop!=null&&melTop!==m&&held.has(melTop))o
 else if(d.v){const x=IVS[+d.v],b=LO+pc(st.key-7)+5;set([b,b+x[0]],[b+x[0]])}});
 
 /* Phone: circle of fifths tap = play the note on top (sounds on touch), hold or hard press = menu (keep note / major / minor) */
-{const phone=()=>matchMedia('(max-width:620px)').matches,wh=$('wheel');let lp=null;
+{const phone=()=>matchMedia('(max-width:620px),(pointer:coarse)').matches,wh=$('wheel');let lp=null;
 const noteOf=p=>{const h=[...held.keys()],top=h.length?Math.max(...h):59;let m=60+pc(p-60);if(h.length&&m<=Math.min(...h))m+=12;return Math.min(HI,Math.max(LO,m))};
 const closePop=()=>{const x=$('npop');if(x)x.remove()};
 function pop(p,x,y){closePop();const m=noteOf(p),has=held.has(m),el=document.createElement('div');el.id='npop';
@@ -339,10 +340,10 @@ el.querySelector('.pk').onclick=e=>{e.stopPropagation();if(held.has(m))off(m);el
 el.querySelector('.pM').onclick=e=>{e.stopPropagation();chord('M')};el.querySelector('.pm').onclick=e=>{e.stopPropagation();chord('m')}}
 const tapNote=p=>{const m=noteOf(p);A();voice(m,2.4);const k=document.querySelector(`.k[data-m="${m}"]`);if(k){k.classList.add('tmp');setTimeout(()=>k.classList.remove('tmp'),900)}};
 function fire(me){if(lp!==me||me.fired)return;clearTimeout(me.tm);me.fired=true;pop(me.p,me.x,me.y)}
-function start(t,x,y){const s=t&&t.closest&&t.closest('path[data-w]');if(!s)return null;const me={p:+s.dataset.w,x,y,fired:false,f0:null};lp=me;tapNote(me.p);me.tm=setTimeout(()=>fire(me),400);return me}
+function start(t,x,y){const s=t&&t.closest&&t.closest('path[data-w]');if(!s)return null;const me={p:+s.dataset.w,x,y,fired:false,f0:null,t0:performance.now()};lp=me;tapNote(me.p);me.tm=setTimeout(()=>fire(me),450);return me}
 function moved(x,y){if(lp&&!lp.fired&&Math.hypot(x-lp.x,y-lp.y)>14){clearTimeout(lp.tm);lp=null}}
 function end(){if(lp){clearTimeout(lp.tm);lp=null}}
-const force=(t,ok)=>{if(!lp||!t||typeof t.force!='number')return;if(lp.f0==null){lp.f0=t.force;return}if(t.force>.5&&t.force-lp.f0>.25)fire(lp)};
+const force=t=>{if(!lp||!t||typeof t.force!='number')return;if(lp.f0==null){lp.f0=t.force;return}if(t.force>.8&&t.force-lp.f0>.25&&performance.now()-lp.t0>=150)fire(lp)};
 wh.addEventListener('touchstart',e=>{if(!phone()||e.touches.length>1)return;const t=e.touches[0];if(start(e.target,t.clientX,t.clientY))force(t)},{passive:true});
 wh.addEventListener('touchmove',e=>{const t=e.touches[0];if(!t)return;force(t);moved(t.clientX,t.clientY)},{passive:true});
 wh.addEventListener('touchend',e=>{const was=lp;end();if(was&&e.cancelable)e.preventDefault()},{passive:false});
