@@ -58,12 +58,19 @@ body.make #editPanel{display:block}
 .bar .btn{flex:1;min-height:56px}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#222a38;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:6;max-width:90vw;text-align:center}
 .toast.show{opacity:1}
+.keep{position:absolute;left:12px;right:12px;bottom:12px;display:none;background:rgba(16,20,28,.96);border:2px solid var(--mel);border-radius:16px;padding:10px;box-shadow:0 0 18px rgba(126,249,255,.25);z-index:3}
+.keep.show{display:block}
+.keep .q{font-weight:800;font-size:16px;margin:0 2px 8px;color:var(--mel)}
+.keep .btn{min-height:48px}
+.keep .yes{border-color:var(--green);color:var(--green)}
+#selRow{display:none;margin-top:8px}
+#selRow.show{display:flex}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
-  <h1>Chord flow</h1>
+  <h1>Chord flow <span style="font-size:13px;color:var(--muted);font-weight:600">v3</span></h1>
   <div class="sub">Each glowing line is one note. Watch it slide into the next chord. The sparkles play the chord one note at a time.</div>
 </header>
 
@@ -74,6 +81,7 @@ body.make #editPanel{display:block}
 
 <div class="stage">
   <canvas id="cv"></canvas>
+  <div class="keep" id="keep"><div class="q" id="keepQ">Keep the new notes?</div><div class="row"><button class="btn yes" id="kYes">Keep</button><button class="btn" id="kNo">Remove</button><button class="btn" id="kHear">Hear them</button></div></div>
   <div class="now"><div class="name" id="nm">C</div><div class="feel" id="fl">bright, home</div><div class="next" id="nx"></div></div>
 </div>
 
@@ -81,6 +89,7 @@ body.make #editPanel{display:block}
   <div class="lbl">What you're moving</div>
   <div class="row"><button class="btn" id="eChord">Chord notes</button><button class="btn mel" id="eMel">Melody</button></div>
   <div class="tip" id="eHint" style="margin-top:8px"></div>
+  <div class="row" id="selRow"><button class="btn" id="sLong">Longer</button><button class="btn" id="sShort">Shorter</button><button class="btn" id="sDel">Delete note</button></div>
 
   <div class="card" id="chordCard">
     <div class="ctitle" id="cTitle"></div>
@@ -382,7 +391,7 @@ function melTick(){
   while(guard++<64){
     const at=t0+slotAbs(mp);if(at>=ac.currentTime+.12)break;
     const val=S.chords[mp.i].mel[mp.j];
-    if(typeof val==='number'&&at>=ac.currentTime-.05){const len=melLen(mp.i,mp.j);playMel(val,at,len);melEv.push({at,v:val})}
+    if(typeof val==='number'&&at>=ac.currentTime-.05){const len=melLen(mp.i,mp.j);playMel(val,at,len);melEv.push({at,v:val});const pp=pendAt(mp.i,mp.j);if(pp&&!pp.heard){pp.heard=true;pp.loop=mp.loop}}
     mp.j++;melNorm();
   }
 }
@@ -413,6 +422,7 @@ function takeFlashes(){
 function draw(){
   audioTick();
   if(S.mode==='make')drawEdit();else drawWatch();
+  updateKeep();
   requestAnimationFrame(draw);
 }
 function drawWatch(){
@@ -473,7 +483,8 @@ function drawWatch(){
 function markStrip(ii){[...$('strip').children].forEach((c,i)=>c.classList.toggle('on',i===ii))}
 
 /* ---------- Make mode: drag the notes yourself ---------- */
-let cols=[],drag=null;
+let cols=[],drag=null,pend=[],keepSticky=false,selNote=null,holdT=null;
+const pendAt=(i,j)=>pend.find(p=>p.i===i&&p.j===j);
 const yE=m=>m>=52?H*.77-(m-52)/(86-52)*(H*.77-H*.12):H*.96-(m-31)/(52-31)*(H*.96-H*.81);
 const mE=y=>y>H*.79?31+(H*.96-y)/(H*.96-H*.81)*21:52+(H*.77-y)/(H*.77-H*.12)*34;
 function eGeo(){cols=[];const x0=10,w=W-20;let x=x0;S.prog.forEach((_,i)=>{const cw=w*durs[i]/T;cols.push({x,w:cw});x+=cw})}
@@ -511,7 +522,10 @@ function drawEdit(){
       let ext=sw,qi=i,qj=j;for(let k=0;k<4*n;k++){qj++;if(qj>=4){qj=0;qi++}if(qi>=n)break;if(S.chords[qi].mel[qj]==='h')ext+=cols[qi].w/4;else break}
       const y=yE(val);cx.globalAlpha=chordMode?.5:1;
       cx.strokeStyle=MELC;cx.lineWidth=5;cx.lineCap='round';cx.shadowColor=MELC;cx.shadowBlur=10;cx.beginPath();cx.moveTo(x1+3,y);cx.lineTo(x1+ext-3,y);cx.stroke();cx.shadowBlur=0;cx.lineCap='butt';
-      cx.beginPath();cx.arc(slotX(i,j),y,chordMode?5:9,0,Math.PI*2);cx.fillStyle=MELC;cx.fill();
+      const pd=pendAt(i,j),isSel=selNote&&selNote.i===i&&selNote.j===j;
+      cx.beginPath();cx.arc(slotX(i,j),y,chordMode?5:9,0,Math.PI*2);cx.fillStyle=pd?'#06080c':MELC;cx.fill();
+      if(pd&&!chordMode){cx.setLineDash([3,3]);cx.lineWidth=2.5;cx.strokeStyle=MELC;cx.stroke();cx.setLineDash([])}
+      if(isSel&&!chordMode){cx.beginPath();cx.arc(slotX(i,j),y,14,0,Math.PI*2);cx.strokeStyle='#fff';cx.lineWidth=2;cx.stroke()}
       if(!chordMode){cx.fillStyle=MELC;cx.font='800 10px -apple-system,sans-serif';cx.textAlign='center';cx.fillText(NAMES[val%12],slotX(i,j),y-13);cx.textAlign='left'}
       cx.globalAlpha=1;
     }else if(!chordMode&&val!=='h'){cx.beginPath();cx.arc(slotX(i,j),H*.1,4,0,Math.PI*2);cx.strokeStyle='rgba(126,249,255,.35)';cx.lineWidth=1.5;cx.stroke()}
@@ -558,13 +572,15 @@ cv.addEventListener('pointerdown',e=>{
     if(best){drag={kind:'v',i:best.i,v:best.v,y0:y,x,moved:false,m:V[best.i][best.v]};if(S.sel!==best.i){S.sel=best.i;renderPanel();markStrip(best.i)}}
   }else{
     const c=cols[ci];const j=Math.max(0,Math.min(3,Math.floor((x-c.x)/(c.w/4))));const ch=S.chords[ci];const val=ch.mel[j];
-    if(typeof val==='number'&&Math.abs(y-yE(val))<28){drag={kind:'m',i:ci,j,y0:y,x:slotX(ci,j),moved:false,m:val}}
-    else{const m=Math.max(55,Math.min(88,snapMel(Math.round(mE(y)))));ch.mel[j]=m;tapMel(m);drag={kind:'m',i:ci,j,y0:y,x:slotX(ci,j),moved:true,made:true,m};save()}
+    if(typeof val==='number'&&Math.abs(y-yE(val))<34){drag={kind:'m',i:ci,j,y0:y,x:slotX(ci,j),moved:false,m:val};
+      holdT=setTimeout(()=>{if(drag&&drag.kind==='m'&&!drag.moved){delMel(drag.i,drag.j);drag.deleted=true;try{navigator.vibrate&&navigator.vibrate(30)}catch(_){}}},450)}
+    else{const m=Math.max(55,Math.min(88,snapMel(Math.round(mE(y)))));tryMel(ci,j,m);tapMel(m);drag={kind:'m',i:ci,j,y0:y,x:slotX(ci,j),moved:true,made:true,m}}
   }
 });
 cv.addEventListener('pointermove',e=>{
   if(!drag)return;e.preventDefault();const {y}=ptr(e);
-  if(!drag.moved&&Math.abs(y-drag.y0)>6)drag.moved=true;
+  if(!drag.moved&&Math.abs(y-drag.y0)>6){drag.moved=true;clearTimeout(holdT)}
+  if(drag.deleted)return;
   if(!drag.moved)return;
   let m=Math.round(mE(y));
   if(drag.kind==='v'){m=drag.v===0?Math.max(28,Math.min(55,m)):Math.max(45,Math.min(88,m));
@@ -572,19 +588,40 @@ cv.addEventListener('pointermove',e=>{
   else{m=Math.max(55,Math.min(88,snapMel(m)));if(m!==drag.m){drag.m=m;S.chords[drag.i].mel[drag.j]=m;tapMel(m)}}
 });
 function endDrag(){
-  if(!drag)return;const d=drag;drag=null;
+  clearTimeout(holdT);if(!drag)return;const d=drag;drag=null;
   if(!d.moved){
     if(d.kind==='v'){const ch=S.chords[d.i];if(ch.pat==='My order'){ch.order.push(d.v);if(ch.order.length>12)ch.order.shift();renderPanel()}tapPluck(V[d.i][d.v])}
-    else if(!d.made){const ch=S.chords[d.i];const val=ch.mel[d.j];ch.mel[d.j]=typeof val==='number'?'h':null;toast(typeof val==='number'?'Now it holds the note before it':'Note removed')}
+    else if(!d.made&&!d.deleted){selNote={i:d.i,j:d.j};tapMel(S.chords[d.i].mel[d.j]);renderPanel()}
   }
   save();
 }
 cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+function tryMel(i,j,m){const ch=S.chords[i];let p=pendAt(i,j);if(!p){p={i,j,old:ch.mel[j]};pend.push(p)}p.heard=false;ch.mel[j]=m;keepSticky=false;selNote=null;renderPanel()}
+function delMel(i,j){const ch=S.chords[i],n=S.prog.length;ch.mel[j]=null;let qi=i,qj=j;for(let k=0;k<4*n;k++){qj++;if(qj>=4){qj=0;qi++}if(qi>=n)break;if(S.chords[qi].mel[qj]==='h')S.chords[qi].mel[qj]=null;else break}
+  pend=pend.filter(p=>!(p.i===i&&p.j===j));if(selNote&&selNote.i===i&&selNote.j===j)selNote=null;save();renderPanel();toast('Note deleted')}
+function chainEnd(i,j){const n=S.prog.length;let e={i,j},qi=i,qj=j;for(let k=0;k<4*n;k++){qj++;if(qj>=4){qj=0;qi++}if(qi>=n)return{last:e,next:null};if(S.chords[qi].mel[qj]==='h')e={i:qi,j:qj};else return{last:e,next:{i:qi,j:qj}}}return{last:e,next:null}}
+$('sLong').onclick=()=>{if(!selNote)return;const c=chainEnd(selNote.i,selNote.j);if(c.next&&S.chords[c.next.i].mel[c.next.j]===null){S.chords[c.next.i].mel[c.next.j]='h';save();toast('Note holds longer')}else toast('No room: the next spot has a note')};
+$('sShort').onclick=()=>{if(!selNote)return;const c=chainEnd(selNote.i,selNote.j);if(c.last.i!==selNote.i||c.last.j!==selNote.j){S.chords[c.last.i].mel[c.last.j]=null;save();toast('Note is shorter')}else toast('It is already the shortest')};
+$('sDel').onclick=()=>{if(selNote)delMel(selNote.i,selNote.j)};
+$('kYes').onclick=()=>{pend=[];keepSticky=false;save();toast('Kept')};
+$('kNo').onclick=()=>{pend.forEach(p=>{S.chords[p.i].mel[p.j]=p.old===undefined?null:p.old});pend=[];keepSticky=false;save();toast('Removed the new notes')};
+$('kHear').onclick=()=>{if(!pend.length)return;const f=pend.reduce((a,p)=>p.i<a?p.i:a,99);pend.forEach(p=>p.heard=false);relocate(f);if(!playing)play()};
+function updateKeep(){
+  const el=$('keep');let show=false;
+  if(S.mode==='make'&&pend.length){
+    if(!playing)show=true;
+    else if(keepSticky)show=true;
+    else if(pend.every(p=>p.heard)){const lp=locate(clock()).loop;if(lp>Math.max(...pend.map(p=>p.loop)))keepSticky=show=true}
+  }
+  if(el.classList.contains('show')!==show)el.classList.toggle('show',show);
+  if(show){const q='Keep the new note'+(pend.length>1?'s ('+pend.length+')':'')+'?';if($('keepQ').textContent!==q)$('keepQ').textContent=q;$('kHear').style.display=playing?'none':''}
+}
 
 function renderPanel(){
   const n=S.prog.length;const chordMode=S.edit==='chord';
   $('eChord').classList.toggle('sel',chordMode);$('eMel').classList.toggle('sel',!chordMode);
-  $('eHint').textContent=chordMode?'Drag a dot up or down to change that note. Tap a chord column to pick it.':'Tap anywhere in a chord to put a melody note there. Drag it up or down. Tap a note again to make it hold longer, tap again to remove it.';
+  $('eHint').textContent=chordMode?'Drag a dot up or down to change that note. Tap a chord column to pick it.':'Tap anywhere to try a note. It plays on the next run, then asks if you want to keep it. Drag a note up or down. Hold a note to delete it. Tap a note to make it longer or shorter.';
+  $('selRow').classList.toggle('show',!chordMode&&!!selNote&&!!S.chords[selNote.i]&&typeof S.chords[selNote.i].mel[selNote.j]==='number');
   if(!n){$('cTitle').textContent='Add a chord to start';return}
   const i=Math.min(S.sel,n-1),ch=S.chords[i],inf=INFO[i];
   $('cTitle').innerHTML=`Chord ${i+1}: <span style="color:${COL[inf.feel]}">${inf.name}</span> <span style="color:var(--muted);font-weight:600;font-size:15px">${inf.word}</span>`;
@@ -651,7 +688,7 @@ function renderStrip(){
   markStrip(S.mode==='make'?S.sel:idxAt(clock()));
 }
 function rebuild(){
-  sync();buildVoicings();lastIdx=-1;shownIdx=-1;mp=null;arpKey=-1;
+  sync();pend=[];keepSticky=false;selNote=null;buildVoicings();lastIdx=-1;shownIdx=-1;mp=null;arpKey=-1;
   renderStrip();renderPanel();
   if(!S.prog.length){$('nm').textContent='';$('fl').textContent='';$('nx').textContent=''}else $('nm').textContent='';
 }
