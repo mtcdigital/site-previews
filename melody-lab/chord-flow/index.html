@@ -58,6 +58,7 @@ body.make #editPanel{display:block}
 .bar .btn{flex:1;min-height:56px}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#222a38;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:6;max-width:90vw;text-align:center}
 .toast.show{opacity:1}
+@media (min-width:900px){.wrap{max-width:none;padding-left:16px;padding-right:16px}.bar .in{max-width:none}.grid{grid-template-columns:repeat(10,1fr)}}
 .keep{position:absolute;left:12px;right:12px;bottom:12px;display:none;background:rgba(16,20,28,.96);border:2px solid var(--mel);border-radius:16px;padding:10px;box-shadow:0 0 18px rgba(126,249,255,.25);z-index:3}
 .keep.show{display:block}
 .keep .q{font-weight:800;font-size:16px;margin:0 2px 8px;color:var(--mel)}
@@ -91,7 +92,7 @@ body.make #kbWrap{display:block}
 <body>
 <div class="wrap">
 <header>
-  <h1>Chord flow <span style="font-size:13px;color:var(--muted);font-weight:600">v5</span></h1>
+  <h1>Chord flow <span style="font-size:13px;color:var(--muted);font-weight:600">v6</span></h1>
   <div class="sub">Each glowing line is one note. Watch it slide into the next chord. The sparkles play the chord one note at a time.</div>
 </header>
 
@@ -444,7 +445,7 @@ function audioTick(){
       }
       stepIn++;
       const chordEnd=t0+q.loop*T+starts[q.i]+durs[q.i];
-      nextStep=Math.min(nextStep+1/rate,chordEnd);
+      {const nx=nextStep+1/rate;nextStep=nx>=chordEnd-1e-3?chordEnd+2e-3:nx}
     }
   }
   melTick();
@@ -751,7 +752,7 @@ function midiFile(){
     const pat=c.pat==='Default'?S.pat:c.pat,rate=SPEEDS[c.speed==='Default'?S.speed:c.speed]*(S.tempo||1)*(c.dbl?2:1);
     if(pat==='All together'){if(si%4===0)[1,2,3,4].forEach(v=>on(t,1,V[q.i][v],80,.4))}
     else if(pat!=='No sparkles'){let v;if(pat==='My order'&&c.order.length)v=c.order[si%c.order.length];else if(pat==='Random')v=1+Math.floor(Math.random()*4);else{const a=PATS[pat]||PATS['Up'];v=a[si%a.length]}on(t,1,V[q.i][v]+(v===0?12:0),80,Math.min(.4,1/rate))}
-    si++;t=Math.min(t+1/rate,starts[q.i]+durs[q.i])}}
+    si++;{const ce=starts[q.i]+durs[q.i],nx=t+1/rate;t=nx>=ce-1e-3?ce+2e-3:nx}}}
   for(let i=0;i<n;i++)for(let j=0;j<4;j++){const v=S.chords[i].mel[j];if(typeof v==='number'){const st=starts[i]+j*durs[i]/4;on(st,2,v,96,Math.min(melLen(i,j),T-st))}}
   ev.sort((a,b)=>a[0]-b[0]||((a[1]&0xf0)===0x80?-1:1));
   const bytes=[],vlq=n=>{const a=[n&127];while(n>>=7)a.unshift((n&127)|128);bytes.push(...a)};
@@ -769,10 +770,11 @@ $('midi').onclick=()=>{const d=midiFile();if(!d){toast('Add a chord first');retu
 
 /* ---------- keyboard: tap to hear, hold to keep ---------- */
 let kc={i:0,j:0},keyHold=null,keyAsk=null,kbSig='';
-function buildKb(){const kb=$('kb');kb.innerHTML='';let wi=0;for(let m=60;m<=84;m++){const pc=m%12,black=[1,3,6,8,10].includes(pc);const k=document.createElement('div');k.className='key '+(black?'blk':'wht');k.dataset.m=m;
-  if(black)k.style.left=(wi*44-16)+'px';else{k.style.left=(wi*44)+'px';wi++}
+let KW=44;function buildKb(){const kb=$('kb'),sc=$('kbScroll');KW=Math.max(44,Math.floor(((sc&&sc.clientWidth)||0)/15));kb.innerHTML='';let wi=0;for(let m=60;m<=84;m++){const pc=m%12,black=[1,3,6,8,10].includes(pc);const k=document.createElement('div');k.className='key '+(black?'blk':'wht');k.dataset.m=m;
+  if(black){k.style.left=(wi*KW-Math.round(KW*.36))+'px';k.style.width=Math.round(KW*.68)+'px'}else{k.style.left=(wi*KW)+'px';k.style.width=(KW-2)+'px';wi++}
   k.innerHTML='<i></i><b>'+NAMES[pc]+(black?'':(Math.floor(m/12)-1))+'</b>'+(black?'':'<s>'+STEPFEEL[pc]+'</s>');kb.appendChild(k)}
-  kb.style.width=(wi*44-2)+'px'}
+  kb.style.width=(wi*KW-2)+'px'}
+addEventListener('resize',()=>{const sc=$('kbScroll');if(!sc||!sc.clientWidth)return;const nk=Math.max(44,Math.floor(sc.clientWidth/15));if(nk!==KW){buildKb();kbSig=''}});
 function melAt(i,j){const n=S.prog.length;for(let k=0;k<4*n;k++){const v=S.chords[i].mel[j];if(typeof v==='number')return v;if(v!=='h')return null;j--;if(j<0){j=3;i=(i-1+n)%n}}return null}
 function slotName(i,j){return 'Chord '+(i+1)+' ('+INFO[i].name+'), beat '+(j+1)}
 function nextSlot(p,d){const n=S.prog.length;let i=p.i,j=p.j+d;if(j>3){j=0;i=(i+1)%n}if(j<0){j=3;i=(i-1+n)%n}return{i,j}}
@@ -839,7 +841,7 @@ function initChoices(){
   choice('padOn',[['On',true],['Off',false]],'pad',()=>{if(ac&&playing){padBus.gain.setTargetAtTime(S.pad?1:0,ac.currentTime,.08)}});
   choice('snapRow',[['Only notes that fit',true],['All notes',false]],'snap');
 }
-function setMode(m){S.mode=m;save();if(m==='make')setTimeout(()=>{const sc=$('kbScroll');if(sc&&!sc._set){sc.scrollLeft=7*44-sc.clientWidth/2+22;sc._set=1}},50);document.body.classList.toggle('make',m==='make');$('mWatch').classList.toggle('sel',m==='watch');$('mMake').classList.toggle('sel',m==='make');size();renderPanel();markStrip(m==='make'?S.sel:idxAt(clock()));shownIdx=-1}
+function setMode(m){S.mode=m;save();if(m==='make')setTimeout(()=>{const sc=$('kbScroll');if(sc&&!sc._set){if(Math.max(44,Math.floor(sc.clientWidth/15))!==KW){buildKb();kbSig=''}sc.scrollLeft=7*KW-sc.clientWidth/2+KW/2;sc._set=1}},50);document.body.classList.toggle('make',m==='make');$('mWatch').classList.toggle('sel',m==='watch');$('mMake').classList.toggle('sel',m==='make');size();renderPanel();markStrip(m==='make'?S.sel:idxAt(clock()));shownIdx=-1}
 $('mWatch').onclick=()=>setMode('watch');
 $('mMake').onclick=()=>setMode('make');
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(playing||humming)){const t=clock();stop();tPaused=t}});
