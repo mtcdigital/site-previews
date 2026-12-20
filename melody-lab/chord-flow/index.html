@@ -490,7 +490,7 @@ function drawEdit(){
     if(i===S.sel){cx.fillStyle='rgba(255,255,255,.06)';cx.fillRect(c.x,0,c.w,H)}
     cx.strokeStyle='rgba(255,255,255,.14)';cx.lineWidth=1;cx.beginPath();cx.moveTo(c.x,4);cx.lineTo(c.x,H-4);cx.stroke();
     cx.fillStyle=COL[INFO[i].feel];cx.font='800 '+(c.w<70?13:15)+'px -apple-system,sans-serif';cx.fillText(INFO[i].name,c.x+5,20);
-    if(c.w>=70){cx.fillStyle=hexA(COL[INFO[i].feel],.75);cx.font='600 11px -apple-system,sans-serif';cx.fillText(INFO[i].word,c.x+5,35)}
+    if(c.w>=70){cx.fillStyle=hexA(COL[INFO[i].feel],.75);cx.font='600 11px -apple-system,sans-serif';let wd=INFO[i].word;while(wd.length>3&&cx.measureText(wd).width>c.w-10)wd=wd.slice(0,-2);if(wd!==INFO[i].word)wd=wd.trim()+'…';cx.fillText(wd,c.x+5,35)}
     if(!chordMode){cx.strokeStyle='rgba(126,249,255,.10)';cx.setLineDash([3,5]);for(let j=1;j<4;j++){const x=c.x+j*c.w/4;cx.beginPath();cx.moveTo(x,H*.1);cx.lineTo(x,H*.78);cx.stroke()}cx.setLineDash([])}
   }
   const last=cols[n-1];cx.strokeStyle='rgba(255,255,255,.14)';cx.beginPath();cx.moveTo(last.x+last.w,4);cx.lineTo(last.x+last.w,H-4);cx.stroke();
@@ -512,9 +512,9 @@ function drawEdit(){
       const y=yE(val);cx.globalAlpha=chordMode?.5:1;
       cx.strokeStyle=MELC;cx.lineWidth=5;cx.lineCap='round';cx.shadowColor=MELC;cx.shadowBlur=10;cx.beginPath();cx.moveTo(x1+3,y);cx.lineTo(x1+ext-3,y);cx.stroke();cx.shadowBlur=0;cx.lineCap='butt';
       cx.beginPath();cx.arc(slotX(i,j),y,chordMode?5:9,0,Math.PI*2);cx.fillStyle=MELC;cx.fill();
-      if(!chordMode&&sw>=30){cx.fillStyle='#06080c';cx.font='800 9px -apple-system,sans-serif';cx.textAlign='center';cx.fillText(NAMES[val%12].replace('\u266d','b'),slotX(i,j),y+3);cx.textAlign='left'}
+      if(!chordMode){cx.fillStyle=MELC;cx.font='800 10px -apple-system,sans-serif';cx.textAlign='center';cx.fillText(NAMES[val%12],slotX(i,j),y-13);cx.textAlign='left'}
       cx.globalAlpha=1;
-    }else if(!chordMode&&val!=='h'){cx.beginPath();cx.arc(slotX(i,j),H*.06+4,4,0,Math.PI*2);cx.strokeStyle='rgba(126,249,255,.35)';cx.lineWidth=1.5;cx.stroke()}
+    }else if(!chordMode&&val!=='h'){cx.beginPath();cx.arc(slotX(i,j),H*.1,4,0,Math.PI*2);cx.strokeStyle='rgba(126,249,255,.35)';cx.lineWidth=1.5;cx.stroke()}
   }
   // handles for chord notes
   if(chordMode){
