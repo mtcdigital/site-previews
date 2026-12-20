@@ -327,7 +327,7 @@ else if(d.l){st.l=+d.l;st.i=0;lesson(1)}
 else if(d.i){const m=noteM(+d.i);if(melTop!=null&&melTop!==m&&held.has(melTop))off(melTop);if(held.has(m)&&melTop===m){off(m);melTop=null}else{on(m);melTop=m}chg=new Set([m]);st.mel.push(+d.i);update()}
 else if(d.v){const x=IVS[+d.v],b=LO+pc(st.key-7)+5;set([b,b+x[0]],[b+x[0]])}});
 
-/* Phone: circle of fifths tap = add the note on top, hold = menu (keep note / major / minor) */
+/* Phone: circle of fifths tap = play the note on top (sounds on touch), hold or hard press = menu (keep note / major / minor) */
 {const phone=()=>matchMedia('(max-width:620px)').matches,wh=$('wheel');let lp=null;
 const noteOf=p=>{const h=[...held.keys()],top=h.length?Math.max(...h):59;let m=60+pc(p-60);if(h.length&&m<=Math.min(...h))m+=12;return Math.min(HI,Math.max(LO,m))};
 const closePop=()=>{const x=$('npop');if(x)x.remove()};
@@ -337,14 +337,19 @@ document.body.appendChild(el);const W=230,H=el.offsetHeight||200;el.style.left=M
 const chord=q=>{const c={r:p,q},ns=vo(c),old=[...held.keys()];set(ns,ns.filter(z=>!old.includes(z)));closePop()};
 el.querySelector('.pk').onclick=e=>{e.stopPropagation();if(held.has(m))off(m);else on(m);chg=new Set([m]);update();closePop()};
 el.querySelector('.pM').onclick=e=>{e.stopPropagation();chord('M')};el.querySelector('.pm').onclick=e=>{e.stopPropagation();chord('m')}}
-wh.addEventListener('pointerdown',e=>{if(!phone())return;const t=e.target.closest('path[data-w]');if(!t)return;const p=+t.dataset.w;
-const me={p,x:e.clientX,y:e.clientY,fired:false};me.tm=setTimeout(()=>fire(me),350);lp=me;if(e.pressure>.6)fire(me)});
+const tapNote=p=>{const m=noteOf(p);A();voice(m,2.4);const k=document.querySelector(`.k[data-m="${m}"]`);if(k){k.classList.add('tmp');setTimeout(()=>k.classList.remove('tmp'),900)}};
 function fire(me){if(lp!==me||me.fired)return;clearTimeout(me.tm);me.fired=true;pop(me.p,me.x,me.y)}
-const hard=e=>{const t=e.touches&&e.touches[0];if(lp&&t&&t.force>.5)fire(lp)};
-wh.addEventListener('touchstart',hard,{passive:true});wh.addEventListener('touchmove',hard,{passive:true});
-wh.addEventListener('pointermove',e=>{if(!lp)return;if(e.pressure>.6){fire(lp);return}if(!lp.fired&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>12){clearTimeout(lp.tm);lp=null}});
-wh.addEventListener('pointercancel',()=>{if(lp){clearTimeout(lp.tm);lp=null}});
-wh.addEventListener('pointerup',()=>{if(!lp)return;clearTimeout(lp.tm);if(!lp.fired){const m=noteOf(lp.p);A();voice(m,1.6);const k=document.querySelector(`.k[data-m="${m}"]`);if(k){k.classList.add('tmp');setTimeout(()=>k.classList.remove('tmp'),900)}}lp=null});
+function start(t,x,y){const s=t&&t.closest&&t.closest('path[data-w]');if(!s)return null;const me={p:+s.dataset.w,x,y,fired:false,f0:null};lp=me;tapNote(me.p);me.tm=setTimeout(()=>fire(me),400);return me}
+function moved(x,y){if(lp&&!lp.fired&&Math.hypot(x-lp.x,y-lp.y)>14){clearTimeout(lp.tm);lp=null}}
+function end(){if(lp){clearTimeout(lp.tm);lp=null}}
+const force=(t,ok)=>{if(!lp||!t||typeof t.force!='number')return;if(lp.f0==null){lp.f0=t.force;return}if(t.force>.5&&t.force-lp.f0>.25)fire(lp)};
+wh.addEventListener('touchstart',e=>{if(!phone()||e.touches.length>1)return;const t=e.touches[0];if(start(e.target,t.clientX,t.clientY))force(t)},{passive:true});
+wh.addEventListener('touchmove',e=>{const t=e.touches[0];if(!t)return;force(t);moved(t.clientX,t.clientY)},{passive:true});
+wh.addEventListener('touchend',e=>{const was=lp;end();if(was&&e.cancelable)e.preventDefault()},{passive:false});
+wh.addEventListener('touchcancel',end,{passive:true});
+wh.addEventListener('pointerdown',e=>{if(!phone()||e.pointerType=='touch')return;start(e.target,e.clientX,e.clientY)});
+wh.addEventListener('pointermove',e=>{if(e.pointerType!='touch')moved(e.clientX,e.clientY)});
+wh.addEventListener('pointerup',e=>{if(e.pointerType!='touch')end()});
 wh.addEventListener('click',e=>{if(phone()&&e.target.closest('path[data-w]'))e.stopPropagation()},true);
 wh.addEventListener('contextmenu',e=>{if(phone())e.preventDefault()});
 document.addEventListener('pointerdown',e=>{const x=$('npop');if(x&&!x.contains(e.target))closePop()},true)}
