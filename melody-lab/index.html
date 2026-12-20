@@ -8,7 +8,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
 html{touch-action:manipulation;-webkit-text-size-adjust:100%}
-#mbar,.phone-help{display:none}
+#mbar,.phone-help,.phone-tip{display:none}
+#wheel{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#npop{position:fixed;z-index:30;width:230px;background:var(--panel);border:1px solid var(--green);border-radius:14px;padding:10px;box-shadow:0 8px 30px #000c;display:flex;flex-direction:column;gap:6px}#npop b{font:700 18px Outfit,sans-serif;color:var(--green);text-align:center}#npop button{min-height:50px;font-size:15px;text-align:left}#npop .pk{background:var(--green);color:#05101c;border-color:var(--green)}#npop .pM{border-color:var(--green)}#npop .pm{border-color:var(--blue)}
 :root{color-scheme:dark;--bg:#070b14;--panel:#101827;--line:#1f2a3d;--ink:#e8eef8;--dim:#93a0b6;--green:#39ff9a;--amber:#ffb23e;--blue:#4fa8ff;--red:#ff5a5a}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -99,6 +101,7 @@ svg text{font:600 13px Inter,sans-serif;pointer-events:none}
 @media(max-width:620px){
 .top{position:static}
 .keys-help,.pc-only{display:none}
+.phone-tip{display:block}
 .phone-help{display:block;order:-1;flex:1 1 100%;font-size:13px;line-height:1.45;color:var(--dim);background:#0b1220;border:1px solid var(--line);border-radius:10px;padding:8px 12px}.phone-help b{color:var(--ink)}
 .top>label,.top>select,.top>button,.top>.lbtn{flex:1 1 auto}
 .stage>.mid:nth-child(2){order:1}.stage>.kw{order:2}.stage>.mid:nth-child(3){order:3}
@@ -121,7 +124,7 @@ main{padding-bottom:96px}
 </head>
 <body>
 <main>
-<div class="top"><div class="keys-help"><b>Keyboard:</b> <span>Letter = <b>1 note</b></span><span>Hold <b>=</b> + letter = <b>major chord</b>, happy (outer ring)</span><span>Hold <b>-</b> + letter = <b>minor chord</b>, moody (inner ring)</span><span><b>Double tap the letter</b> = the chord stays</span><span class="cmset">Or set letters to play: <button id="cm1" class="sel" title="Key: `">1 note <kbd>`</kbd></button><button id="cmM" title="Key: =">Major <kbd>=</kbd></button><button id="cmm" title="Key: -">Minor <kbd>-</kbd></button> tap to lock, hold for a moment</span><span>Double tap = keep</span><span>Space = pause, double space = clear</span></div><div class="phone-help"><b>Tap a key</b> to add it. It keeps ringing. Tap it again to drop it. Pick <b>Major</b> or <b>Minor</b> at the bottom, then tap a key to play that chord. Tap a circle slice or any colored tag to try it. No sound? Turn the volume up.</div><h1>Melody lab</h1>
+<div class="top"><div class="keys-help"><b>Keyboard:</b> <span>Letter = <b>1 note</b></span><span>Hold <b>=</b> + letter = <b>major chord</b>, happy (outer ring)</span><span>Hold <b>-</b> + letter = <b>minor chord</b>, moody (inner ring)</span><span><b>Double tap the letter</b> = the chord stays</span><span class="cmset">Or set letters to play: <button id="cm1" class="sel" title="Key: `">1 note <kbd>`</kbd></button><button id="cmM" title="Key: =">Major <kbd>=</kbd></button><button id="cmm" title="Key: -">Minor <kbd>-</kbd></button> tap to lock, hold for a moment</span><span>Double tap = keep</span><span>Space = pause, double space = clear</span></div><div class="phone-help"><b>Tap a key</b> to add it. It keeps ringing. Tap it again to drop it. Pick <b>Major</b> or <b>Minor</b> at the bottom, then tap a key to play that chord. On the circle, <b>tap</b> a slice to hear its note on top of your chord, <b>press hard or hold</b> it to keep the note or play its major or minor chord. Tap any colored tag to try it. No sound? Turn the volume up.</div><h1>Melody lab</h1>
 <label>Key <select id="key"></select></label>
 <select id="mode"><option value="major">Major</option><option value="minor">Minor</option></select>
 <button id="rec">&#9679; Record</button><button id="humlive" style="border-color:var(--amber);color:var(--amber)">&#127908; Hum live</button><label class="lbtn" for="hum">Hum from a file</label><input type="file" id="hum" accept="audio/*" hidden><button id="tapmode" title="What tapping an empty key does">Tap: slide nearest key</button><button id="pause">Pause sound</button><button id="clear">Clear keys</button></div>
@@ -130,7 +133,7 @@ main{padding-bottom:96px}
 <div class="stage">
 <div class="kw"><div class="kb" id="kb" aria-label="Keyboard, high notes at top"></div><div class="gl" id="gl"></div><div class="tags" id="ktags"></div></div>
 <div class="mid"><div class="vtabs"><button data-view="wheel" class="sel">Circle of fifths</button><button data-view="clock">Clock</button><button data-view="ruler">Steps from home</button><button data-view="color">Colors</button><label class="tip"><input type="checkbox" id="spin" checked> Clock starts at your chord</label></div>
-<div class="circ" id="v-wheel"><svg id="wheel" viewBox="-300 -300 600 600" width="100%" role="img" aria-label="Circle of fifths"></svg></div>
+<p class="tip phone-tip" style="margin:0 4px"><b>Tap</b> a slice = hear that note over your chord. <b>Press hard or hold</b> it = keep the note, or play its major or minor chord.</p><div class="circ" id="v-wheel"><svg id="wheel" viewBox="-300 -300 600 600" width="100%" role="img" aria-label="Circle of fifths"></svg></div>
 <div class="circ" id="v-clock" hidden><svg id="clock" viewBox="-300 -300 600 600" width="100%" role="img" aria-label="Note clock"></svg></div>
 <div class="circ" id="v-color" hidden style="flex-direction:column;align-items:stretch;padding:10px"><div id="colors"></div></div>
 <div class="circ" id="v-ruler" hidden style="flex-direction:column;align-items:stretch;padding:10px"><div id="ruler"></div></div><p class="tip" style="margin:0 4px">Letters = the single note. <b>- + letter</b> plays the inner (moody) chord, <b>= + letter</b> the outer (happy) chord. C# and Db are the same key with two names. Slices marked "black key" use the 5 black keys, so they have two names.</p>
@@ -323,6 +326,28 @@ else if(d.w){const c={r:+d.w,q:d.q},ns=vo(c),old=[...held.keys()];set(ns,ns.filt
 else if(d.l){st.l=+d.l;st.i=0;lesson(1)}
 else if(d.i){const m=noteM(+d.i);if(melTop!=null&&melTop!==m&&held.has(melTop))off(melTop);if(held.has(m)&&melTop===m){off(m);melTop=null}else{on(m);melTop=m}chg=new Set([m]);st.mel.push(+d.i);update()}
 else if(d.v){const x=IVS[+d.v],b=LO+pc(st.key-7)+5;set([b,b+x[0]],[b+x[0]])}});
+
+/* Phone: circle of fifths tap = add the note on top, hold = menu (keep note / major / minor) */
+{const phone=()=>matchMedia('(max-width:620px)').matches,wh=$('wheel');let lp=null;
+const noteOf=p=>{const h=[...held.keys()],top=h.length?Math.max(...h):59;let m=60+pc(p-60);if(h.length&&m<=Math.min(...h))m+=12;return Math.min(HI,Math.max(LO,m))};
+const closePop=()=>{const x=$('npop');if(x)x.remove()};
+function pop(p,x,y){closePop();const m=noteOf(p),has=held.has(m),el=document.createElement('div');el.id='npop';
+el.innerHTML=`<b>${N[p]}</b><button class="pk">${has?'Let go of '+N[p]:'Keep '+N[p]+' ringing'}</button><button class="pM">${N[p]} major chord <small style="display:block;font-weight:400;color:var(--dim)">happy</small></button><button class="pm">${N[p]} minor chord <small style="display:block;font-weight:400;color:var(--dim)">moody</small></button>`;
+document.body.appendChild(el);const W=230,H=el.offsetHeight||200;el.style.left=Math.max(8,Math.min(innerWidth-W-8,x-W/2))+'px';el.style.top=Math.max(8,Math.min(innerHeight-H-90,y-H-20))+'px';
+const chord=q=>{const c={r:p,q},ns=vo(c),old=[...held.keys()];set(ns,ns.filter(z=>!old.includes(z)));closePop()};
+el.querySelector('.pk').onclick=e=>{e.stopPropagation();if(held.has(m))off(m);else on(m);chg=new Set([m]);update();closePop()};
+el.querySelector('.pM').onclick=e=>{e.stopPropagation();chord('M')};el.querySelector('.pm').onclick=e=>{e.stopPropagation();chord('m')}}
+wh.addEventListener('pointerdown',e=>{if(!phone())return;const t=e.target.closest('path[data-w]');if(!t)return;const p=+t.dataset.w;
+const me={p,x:e.clientX,y:e.clientY,fired:false};me.tm=setTimeout(()=>fire(me),350);lp=me;if(e.pressure>.6)fire(me)});
+function fire(me){if(lp!==me||me.fired)return;clearTimeout(me.tm);me.fired=true;pop(me.p,me.x,me.y)}
+const hard=e=>{const t=e.touches&&e.touches[0];if(lp&&t&&t.force>.5)fire(lp)};
+wh.addEventListener('touchstart',hard,{passive:true});wh.addEventListener('touchmove',hard,{passive:true});
+wh.addEventListener('pointermove',e=>{if(!lp)return;if(e.pressure>.6){fire(lp);return}if(!lp.fired&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>12){clearTimeout(lp.tm);lp=null}});
+wh.addEventListener('pointercancel',()=>{if(lp){clearTimeout(lp.tm);lp=null}});
+wh.addEventListener('pointerup',()=>{if(!lp)return;clearTimeout(lp.tm);if(!lp.fired){const m=noteOf(lp.p);A();voice(m,1.6);const k=document.querySelector(`.k[data-m="${m}"]`);if(k){k.classList.add('tmp');setTimeout(()=>k.classList.remove('tmp'),900)}}lp=null});
+wh.addEventListener('click',e=>{if(phone()&&e.target.closest('path[data-w]'))e.stopPropagation()},true);
+wh.addEventListener('contextmenu',e=>{if(phone())e.preventDefault()});
+document.addEventListener('pointerdown',e=>{const x=$('npop');if(x&&!x.contains(e.target))closePop()},true)}
 $('key').onchange=e=>{st.key=+e.target.value;update()};$('mode').onchange=e=>{st.mode=e.target.value;update()};
 $('spin').onchange=()=>update();
 $('mb1').onclick=()=>setCm('');$('mbM').onclick=()=>setCm('M');$('mbm').onclick=()=>setCm('m');$('mbc').onclick=()=>$('clear').click();
