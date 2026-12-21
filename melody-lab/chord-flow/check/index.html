@@ -206,6 +206,14 @@ body.make #vRow.show{display:flex}
   <div class="tip">To name chords: drag across the colored bar at the top of the board, or pick chords and tap Label. Tap a part in the top bar to jump to it. Loop repeats it while you play keys.</div>
 </section>
 
+<section id="growSec">
+  <div class="lbl">Grow your song from home (C)</div>
+  <div class="tip" id="gHint" style="color:var(--text)"></div>
+  <svg id="growMap" viewBox="-46 -26 492 476"></svg>
+  <div class="row" style="margin-top:6px"><button class="btn" id="gAdd" style="border-color:var(--green);color:var(--green)">Add</button><button class="btn" id="gNew">Start a new song from C</button></div>
+  <div class="tip" id="gTrail"></div>
+</section>
+
 <section id="editPanel">
   <div class="lbl">What you're moving</div>
   <div class="row"><button class="btn" id="eChord">Chord notes</button><button class="btn mel" id="eMel">Melody</button></div>
@@ -260,13 +268,6 @@ body.make #vRow.show{display:flex}
 
 
 
-<section id="growSec">
-  <div class="lbl">Grow your song from home (C)</div>
-  <div class="tip" id="gHint" style="color:var(--text)"></div>
-  <svg id="growMap" viewBox="-34 -14 468 440"></svg>
-  <div class="row" style="margin-top:6px"><button class="btn" id="gAdd" style="border-color:var(--green);color:var(--green)">Add</button><button class="btn" id="gNew">Start a new song from C</button></div>
-  <div class="tip" id="gTrail"></div>
-</section>
 
 <section>
   <div class="lbl">Start from a feeling</div>
@@ -1174,8 +1175,8 @@ function renderGrow(force){const svg=$('growMap');if(!svg)return;const n=S.prog.
   let inner=sc.filter(o=>o.c>=2),outer=sc.filter(o=>o.c<2);if(inner.length>10){inner.sort((a,b)=>b.c-a.c);outer=outer.concat(inner.slice(10));inner=inner.slice(0,10)}
   const srt=a=>a.sort((x,y)=>ord[CH[x.k][2]]-ord[CH[y.k][2]]||x.k.localeCompare(y.k));srt(inner);srt(outer);
   const place=(arr,R,rad,st)=>arr.map((o,idx)=>{const a=st+idx/Math.max(1,arr.length)*Math.PI*2;return Object.assign({},o,{x:200+R*Math.cos(a),y:200+R*Math.sin(a),r:rad})});
-  const P=place(inner,110,28,-Math.PI/2).concat(place(outer,178,24,-Math.PI/2+Math.PI/Math.max(1,outer.length)));
-  let h='<circle cx="200" cy="200" r="110" fill="none" stroke="#1e2533" stroke-dasharray="3 5"/><circle cx="200" cy="200" r="178" fill="none" stroke="#1e2533" stroke-dasharray="3 5"/>';
+  const P=place(inner,120,28,-Math.PI/2).concat(place(outer,192,24,-Math.PI/2+Math.PI/Math.max(1,outer.length)));
+  let h='<circle cx="200" cy="200" r="120" fill="none" stroke="#1e2533" stroke-dasharray="3 5"/><circle cx="200" cy="200" r="192" fill="none" stroke="#1e2533" stroke-dasharray="3 5"/>';
   P.forEach(p=>{if(p.r===28)h+=`<line x1="200" y1="200" x2="${p.x.toFixed(1)}" y2="${p.y.toFixed(1)}" stroke="${hexA(COL[CH[p.k][2]],.35)}" stroke-width="2"/>`});
   const gp=P.find(p=>p.k===gPick);if(gp)h+=`<line x1="200" y1="200" x2="${gp.x.toFixed(1)}" y2="${gp.y.toFixed(1)}" stroke="#fff" stroke-width="3"/>`;
   const cc=COL[n?INFO[ci].feel:'happy'];
