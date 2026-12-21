@@ -101,6 +101,11 @@ body.make #kbWrap{display:block}
 .wht.mh{background:linear-gradient(#bff6fb,#e9edf3 75%);box-shadow:inset 0 0 0 3px #19c6d6}
 .blk.mh{background:#155a63;box-shadow:inset 0 0 0 2px #7ef9ff}
 .key.mh em{display:block;color:#0b8996}
+.key .nb{display:block;font-size:16px;font-weight:900;line-height:1}
+.blk .nb{font-size:13px}
+.wht.dim{filter:brightness(.42)}
+.blk.dim{filter:brightness(.55);opacity:.7}
+.wht.mh em{top:88px}
 .blk.mh em{color:#7ef9ff}
 .kbSl{display:flex;align-items:center;gap:10px;margin-top:8px}
 .kbSl span{font-size:13px;color:var(--muted);white-space:nowrap}
@@ -110,6 +115,7 @@ body.make #kbWrap{display:block}
 .kleg span:before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .kleg .a:before{background:var(--amber);border-radius:50%}
 .kleg .b:before{background:#bff6fb;box-shadow:inset 0 0 0 2px #19c6d6}
+.kleg .d:before{background:#4a4f58}
 .kleg .c:before{background:#efe8ff;box-shadow:inset 0 0 0 2px rgba(180,140,255,.9)}
 .wht.mel{background:#c9fbff;box-shadow:inset 0 0 0 3px var(--mel)}.blk.mel{background:#1f6c75;box-shadow:inset 0 0 0 2px var(--mel)}
 #selRow.show{display:flex}
@@ -136,10 +142,12 @@ body.make #kbWrap{display:block}
 <section id="kbWrap">
   <div class="keep" id="kKeep" style="top:4px;bottom:auto;left:14px;right:14px"><div class="q" id="kKeepQ">Keep this note?</div><div class="tip" id="kKeepSub" style="margin:-4px 2px 8px"></div><div class="row"><button class="btn yes" id="kkYes">Yes</button><button class="btn" id="kkNo">No</button></div></div>
   <div class="row cur"><button class="btn" id="cPrev">&#9664;</button><div id="curTxt"></div><button class="btn" id="cNext">&#9654;</button></div>
+  <div class="sl"><span>Chord volume</span><input type="range" id="mixC" min="0" max="1" step="0.05"><b id="mixCV"></b></div>
+  <div class="sl" style="margin-top:2px"><span>Keyboard volume</span><input type="range" id="mixK" min="0" max="2" step="0.05"><b id="mixKV"></b></div>
   <div class="kbSl" id="kbSlRow"><span>&#9664; lower</span><input type="range" id="kbSlide" min="0" max="1000" value="500"><span>higher &#9654;</span></div>
   <div class="kbScroll" id="kbScroll"><div class="kb" id="kb"></div></div>
   <div id="kbFocus"></div>
-  <div class="kleg"><span class="a">in this chord</span><span class="b">your melody here</span><span class="c">try these for a change</span></div>
+  <div class="kleg"><span class="a">in this chord</span><span class="b">your melody here</span><span class="c">try these for a change</span><span class="d">dark = does not fit this chord</span></div>
   <div class="tip">Tap a key to hear it. Hold a key to keep it in your melody. Point at or tap a chord on the board to see its notes here.</div>
 </section>
 
@@ -356,7 +364,7 @@ function buildVoicings(){
 function freeze(){S.chords.forEach((c,k)=>{if(!c.notes)c.notes=V[k].slice()})}
 
 /* ---------- audio ---------- */
-let ac=null,master,padBus,pluckBus,melBus,rev,voices=[];
+let ac=null,chordMix,keyBus,master,padBus,pluckBus,melBus,rev,voices=[];
 const hz=m=>440*Math.pow(2,(m-69)/12);
 function makeReverb(){const len=ac.sampleRate*2.6,b=ac.createBuffer(2,len,ac.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}const cv=ac.createConvolver();cv.buffer=b;return cv}
 function A(){
@@ -365,7 +373,8 @@ function A(){
     const comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;comp.connect(ac.destination);
     master=ac.createGain();master.gain.value=.9;master.connect(comp);
     rev=makeReverb();const rg=ac.createGain();rg.gain.value=.45;rev.connect(rg);rg.connect(master);
-    padBus=ac.createGain();padBus.gain.value=0;padBus.connect(master);padBus.connect(rev);
+    padBus=ac.createGain();padBus.gain.value=0;chordMix=ac.createGain();chordMix.gain.value=S.mixChord??1;padBus.connect(chordMix);chordMix.connect(master);chordMix.connect(rev);
+    keyBus=ac.createGain();keyBus.gain.value=.6*(S.mixKeys??1);keyBus.connect(master);keyBus.connect(rev);
     pluckBus=ac.createGain();pluckBus.gain.value=.55;pluckBus.connect(master);pluckBus.connect(rev);
     melBus=ac.createGain();melBus.gain.value=.6;melBus.connect(master);melBus.connect(rev);
     const start=V[0]||[43,60,64,67,72];
@@ -407,7 +416,7 @@ function pluck(m,at){
   const g2=ac.createGain();g2.gain.value=.25;o2.connect(g2);g2.connect(f);
   o.connect(f);f.connect(g);g.connect(pluckBus);o.start(at);o2.start(at);o.stop(at+1);o2.stop(at+1);
 }
-function playMel(m,at,len){
+function playMel(m,at,len,bus){
   const o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain(),f=ac.createBiquadFilter(),lfo=ac.createOscillator(),lg=ac.createGain();
   o.type='sine';o2.type='triangle';o.frequency.value=hz(m);o2.frequency.value=hz(m);o2.detune.value=4;
   lfo.frequency.value=5;lg.gain.value=4;lfo.connect(lg);lg.connect(o.detune);lg.connect(o2.detune);
@@ -415,7 +424,7 @@ function playMel(m,at,len){
   const end=at+Math.max(.15,len*.96);
   g.gain.setValueAtTime(0.0001,at);g.gain.exponentialRampToValueAtTime(.26,at+.02);g.gain.exponentialRampToValueAtTime(.16,at+.3);
   g.gain.setValueAtTime(.16,end);g.gain.exponentialRampToValueAtTime(.0005,end+.3);
-  const g2=ac.createGain();g2.gain.value=.5;o2.connect(g2);g2.connect(f);o.connect(f);f.connect(g);g.connect(melBus);
+  const g2=ac.createGain();g2.gain.value=.5;o2.connect(g2);g2.connect(f);o.connect(f);f.connect(g);g.connect(bus||melBus);
   [o,o2,lfo].forEach(x=>{x.start(at);x.stop(end+.35)});
 }
 
@@ -831,7 +840,7 @@ $('kkYes').onclick=()=>{if(!keyAsk)return;const {m,i,j}=keyAsk;S.chords[i].mel[j
 $('kkNo').onclick=()=>{keyAsk=null;$('kKeep').classList.remove('show')};
 (function(){const kb=$('kb');
   const endKey=()=>{if(!keyHold)return;clearTimeout(keyHold.timer);keyHold.k.classList.remove('down');keyHold=null};
-  kb.addEventListener('pointerdown',e=>{const k=e.target.closest('.key');if(!k)return;endKey();A();const m=+k.dataset.m;k.classList.add('down');playMel(m,ac.currentTime+.01,.5);const t=clock();keyHold={k,m,t,x:e.clientX,timer:setTimeout(()=>{if(keyHold&&keyHold.m===m)askKeep(m,t)},450)}});
+  kb.addEventListener('pointerdown',e=>{const k=e.target.closest('.key');if(!k)return;endKey();A();const m=+k.dataset.m;k.classList.add('down');playMel(m,ac.currentTime+.01,.5,keyBus);const t=clock();keyHold={k,m,t,x:e.clientX,timer:setTimeout(()=>{if(keyHold&&keyHold.m===m)askKeep(m,t)},450)}});
   kb.addEventListener('pointermove',e=>{if(keyHold&&Math.abs(e.clientX-keyHold.x)>10)endKey()});
   ['pointerup','pointercancel','pointerleave'].forEach(t=>kb.addEventListener(t,endKey));
   kb.addEventListener('contextmenu',e=>e.preventDefault());
@@ -844,6 +853,9 @@ function suggestFor(i){
   const out={};for(const [d,w] of cand){const pc=(r+d)%12;if(pcs.has(pc))continue;if(!SCALE.includes(pc)&&!offKey&&S.snap)continue;if(!SCALE.includes(pc)&&!offKey&&d===6)continue;out[pc]=w}
   return out;
 }
+function renderMix(){$('mixC').value=S.mixChord??1;$('mixCV').textContent=Math.round((S.mixChord??1)*100)+'%';$('mixK').value=S.mixKeys??1;$('mixKV').textContent=Math.round((S.mixKeys??1)*100)+'%'}
+$('mixC').addEventListener('input',()=>{S.mixChord=+$('mixC').value;if(chordMix)chordMix.gain.setTargetAtTime(S.mixChord,ac.currentTime,.05);renderMix();try{localStorage.setItem('chordflow',JSON.stringify(S))}catch(e){}});
+$('mixK').addEventListener('input',()=>{S.mixKeys=+$('mixK').value;if(keyBus)keyBus.gain.setTargetAtTime(.6*S.mixKeys,ac.currentTime,.05);renderMix();try{localStorage.setItem('chordflow',JSON.stringify(S))}catch(e){}});
 function syncSlide(){const sc=$('kbScroll'),sl=$('kbSlide'),row=$('kbSlRow');if(!sc)return;const max=sc.scrollWidth-sc.clientWidth;row.style.display=max>4?'':'none';if(max>4)sl.value=Math.round(sc.scrollLeft/max*1000)}
 $('kbSlide').addEventListener('input',()=>{const sc=$('kbScroll');sc.scrollLeft=(+$('kbSlide').value/1000)*(sc.scrollWidth-sc.clientWidth)});
 $('kbScroll').addEventListener('scroll',()=>{const sc=$('kbScroll'),max=sc.scrollWidth-sc.clientWidth;if(max>4&&document.activeElement!==$('kbSlide'))$('kbSlide').value=Math.round(sc.scrollLeft/max*1000)},{passive:true});
@@ -851,13 +863,14 @@ function updateKb(){
   if(S.mode!=='make'||!S.prog.length)return;const now=clock(),n=S.prog.length;
   const ci=hoverCol!==null&&hoverCol<n?hoverCol:(playing?idxAt(now):Math.min(S.sel,n-1));const pcs=new Set(V[ci].map(m=>m%12));
   let mel=null;if(playing){const p=locate(now);mel=melAt(p.i,Math.min(3,Math.floor(p.local/(durs[p.i]/4))))}
-  const mh=new Set(S.chords[ci].mel.filter(v=>typeof v==='number'));const first=melAt(ci,0);if(first!==null)mh.add(first);
+  const order=[];S.chords[ci].mel.forEach((v,j)=>{if(typeof v==='number')order.push(v);else if(j===0&&v==='h'){const f=melAt(ci,0);if(f!==null)order.push(f)}});
+  const mh=new Set(order),num={};order.forEach((m,k)=>{(num[m]=num[m]||[]).push(k+1)});
   const sug=suggestFor(ci);
-  const sig=ci+'|'+[...pcs].join(',')+'|'+[...mh].join(',')+'|'+mel+'|'+playing+'|'+kc.i+','+kc.j+'|'+JSON.stringify(sug);if(sig===kbSig)return;kbSig=sig;
+  const sig=ci+'|'+[...pcs].join(',')+'|'+order.join(',')+'|'+mel+'|'+playing+'|'+kc.i+','+kc.j+'|'+JSON.stringify(sug);if(sig===kbSig)return;kbSig=sig;
   for(const k of $('kb').children){const m=+k.dataset.m,pc=m%12;k.classList.toggle('ch',pcs.has(pc));k.classList.toggle('mel',m===mel);
-    const inMel=mh.has(m),g=!inMel&&sug[pc];k.classList.toggle('mh',inMel);k.classList.toggle('gh',!!g);
-    const em=k.querySelector('em');if(em)em.innerHTML=inMel?'in<br>melody':(g?'try<br>'+g:'')}
-  const inf=INFO[ci];$('kbFocus').innerHTML='Keyboard shows chord '+(ci+1)+': <span style="color:'+COL[inf.feel]+'">'+inf.name+'</span>'+(mh.size?'':' <span style="color:var(--muted);font-weight:600">(no melody here yet)</span>');
+    const inMel=mh.has(m),g=!inMel&&sug[pc];k.classList.toggle('mh',inMel);k.classList.toggle('gh',!!g);k.classList.toggle('dim',!inMel&&!g&&!pcs.has(pc));
+    const em=k.querySelector('em');if(em)em.innerHTML=inMel?'<span class="nb">'+num[m].join(' ')+'</span>note':(g?'try<br>'+g:'')}
+  const inf=INFO[ci];$('kbFocus').innerHTML='Keyboard shows chord '+(ci+1)+': <span style="color:'+COL[inf.feel]+'">'+inf.name+'</span>'+(mh.size?' <span style="color:var(--muted);font-weight:600">(numbers = your melody order)</span>':' <span style="color:var(--muted);font-weight:600">(no melody here yet)</span>');
   const ct=curText();if($('curTxt').textContent!==ct)$('curTxt').textContent=ct;
 }
 
@@ -944,7 +957,7 @@ $('mWatch').onclick=()=>setMode('watch');
 $('mMake').onclick=()=>setMode('make');
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(playing||humming)){const t=clock();stop();tPaused=t}});
 
-buildKb();initChoices();rebuild();renderSongs();renderTempo();pushHist();setMode(S.mode==='make'?'make':'watch');requestAnimationFrame(draw);
+buildKb();initChoices();rebuild();renderSongs();renderTempo();renderMix();pushHist();setMode(S.mode==='make'?'make':'watch');requestAnimationFrame(draw);
 </script>
 </body>
 </html>
