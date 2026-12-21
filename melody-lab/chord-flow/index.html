@@ -130,10 +130,11 @@ body.make #kbWrap{display:block}
 <body>
 <div class="wrap">
 <header>
-  <h1>Chord flow <span style="font-size:13px;color:var(--muted);font-weight:600">v9</span></h1>
+  <h1>Chord flow <span style="font-size:13px;color:var(--muted);font-weight:600">v10</span></h1>
   <div class="sub">Each glowing line is one note. Watch it slide into the next chord. The sparkles play the chord one note at a time.</div>
 </header>
 
+<div class="keep" id="recover" style="position:relative;left:auto;right:auto;bottom:auto;margin:8px 14px 0"><div class="q" id="recQ"></div><div class="row"><button class="btn yes" id="recYes">Bring it back</button><button class="btn" id="recNo">No thanks</button></div></div>
 <div class="modes">
   <button class="btn" id="mWatch">Watch</button>
   <button class="btn" id="mMake">Make</button>
@@ -207,7 +208,10 @@ body.make #kbWrap{display:block}
   </div>
 
   <div class="card">
-    <div class="lbl">My songs</div>
+    <div class="lbl">Earlier versions (kept automatically)</div>
+    <div class="tip">Every change is saved here, even after you close the page. Tap Bring back to return to one.</div>
+    <div id="bkList"></div>
+    <div class="lbl" style="margin-top:14px">My songs</div>
     <div class="row"><input class="name" id="pName" placeholder="Song name" maxlength="40"><button class="btn" id="pSave">Save</button></div>
     <div id="pList"></div>
     <div class="row" style="margin-top:10px"><button class="btn" id="midi">Download MIDI</button><button class="btn" id="blank">Start empty song</button></div>
@@ -474,7 +478,7 @@ function stop(){
 }
 $('stop').onclick=()=>stop();
 $('play').onclick=()=>playing?pause():play();
-$('clear').onclick=()=>{S.prog=[];S.chords=[];S.sel=0;save();rebuild();stop();toast('Cleared. Undo brings it back.')};
+$('clear').onclick=()=>{S.prog=[];S.chords=[];S.sel=0;save();rebuild();stop();toast('Cleared everything',true)};
 
 function audioTick(){
   const n=S.prog.length;
@@ -794,7 +798,10 @@ function relocate(i){const t=starts[i]||0;if(playing&&ac){t0=ac.currentTime-t;la
 $('eChord').onclick=()=>{S.edit='chord';save();renderPanel()};
 $('eMel').onclick=()=>{S.edit='mel';save();renderPanel()};
 $('cReset').onclick=()=>{const ch=S.chords[S.sel];if(!ch)return;ch.notes=null;ch.order=[];buildVoicings();ch.notes=V[S.sel].slice();save();renderPanel();renderStrip();toast('Notes reset')};
-$('cMelClr').onclick=()=>{const tg=targets();if(!tg.length)return;tg.forEach(k=>S.chords[k].mel=[null,null,null,null]);save();toast(tg.length>1?'Melody cleared on '+tg.length+' chords':'Melody cleared on this chord')};
+$('cMelClr').onclick=()=>{const tg=targets();if(!tg.length)return;const notes=tg.reduce((a,k)=>a+S.chords[k].mel.filter(v=>typeof v==='number').length,0);if(!notes){toast('No melody notes here');return}
+  if(tg.length>1&&!clrSure){clrSure=true;$('cMelClr').textContent='Tap again: clear '+notes+' notes in '+tg.length+' chords';setTimeout(()=>{clrSure=false;$('cMelClr').textContent='Clear melody here'},3000);return}
+  clrSure=false;$('cMelClr').textContent='Clear melody here';tg.forEach(k=>S.chords[k].mel=[null,null,null,null]);save();toast('Cleared '+notes+' melody notes',true)};
+let clrSure=false;
 $('mUp').onclick=()=>{const tg=targets();tg.forEach(k=>shiftMel(S.chords[k],1));save();kbSig='';toast('Melody moved higher in '+(tg.length>1?tg.length+' chords':'chord '+(tg[0]+1)))};
 $('mDn').onclick=()=>{const tg=targets();tg.forEach(k=>shiftMel(S.chords[k],-1));save();kbSig='';toast('Melody moved lower in '+(tg.length>1?tg.length+' chords':'chord '+(tg[0]+1)))};
 $('sUp').onclick=()=>{if(!selNote)return;const c=S.chords[selNote.i],v=c.mel[selNote.j];if(typeof v!=='number')return;const t={mel:[v]};shiftMel(t,1);c.mel[selNote.j]=t.mel[0];tapMel(t.mel[0]);save();kbSig=''};
@@ -803,7 +810,7 @@ $('pickMany').onclick=()=>{pickMode=!pickMode;if(pickMode&&!msel.length)msel=[S.
 $('pickAll').onclick=()=>{const n=S.prog.length;if(!n)return;msel=[...Array(n).keys()];renderPanel();markStrip(S.sel);toast('All '+n+' chords picked')};
 $('pickNone').onclick=()=>{msel=[];pickMode=false;renderPanel();markStrip(S.sel)};
 $('delPicked').onclick=()=>{const tg=targets();if(!tg.length)return;if(tg.length>=S.prog.length&&!confirmDel){confirmDel=true;toast('Tap again to remove all chords');setTimeout(()=>confirmDel=false,2500);return}
-  tg.slice().sort((a,b)=>b-a).forEach(k=>{S.prog.splice(k,1);S.chords.splice(k,1)});msel=[];pickMode=false;S.sel=Math.max(0,Math.min(tg[0],S.prog.length-1));save();rebuild();if(!S.prog.length)stop();toast('Removed '+tg.length+(tg.length>1?' chords':' chord')+'. Undo brings it back.')};
+  tg.slice().sort((a,b)=>b-a).forEach(k=>{S.prog.splice(k,1);S.chords.splice(k,1)});msel=[];pickMode=false;S.sel=Math.max(0,Math.min(tg[0],S.prog.length-1));save();rebuild();if(!S.prog.length)stop();toast('Removed '+tg.length+(tg.length>1?' chords':' chord'),true)};
 let confirmDel=false;
 
 /* ---------- saving songs + MIDI ---------- */
@@ -906,12 +913,12 @@ function updateKb(){
 }
 
 /* ---------- UI ---------- */
-function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2200)}
+function toast(t,withUndo){const e=$('toast');e.textContent=t;if(withUndo){const b=document.createElement('button');b.className='btn';b.textContent='Undo';b.style.cssText='min-height:36px;margin-left:10px;padding:4px 14px;flex:0 0 auto';b.onclick=()=>{e.classList.remove('show');undo()};e.appendChild(b)}e.style.pointerEvents=withUndo?'auto':'none';e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),withUndo?5000:2200)}
 function renderStrip(){
   const st=$('strip');st.innerHTML='';
   if(!S.prog.length){st.innerHTML='<div class="tip">Tap chords below to add them here.</div>';return}
   S.prog.forEach((nm,i)=>{const inf=INFO[i];const c=document.createElement('div');c.className='chip';c.innerHTML=`<u>${i+1}</u>${inf.name}<i style="background:${COL[inf.feel]}"></i><b>&times;</b>`;
-    c.onclick=e=>{if(noClick)return;if(e.target.tagName==='B'){S.prog.splice(i,1);S.chords.splice(i,1);sync();save();rebuild();if(!S.prog.length)stop();return}if(e.shiftKey||pickMode){togglePick(i);return}msel=[];S.sel=i;jump(i);renderPanel()};st.appendChild(c)});
+    c.onclick=e=>{if(noClick)return;if(e.target.tagName==='B'){S.prog.splice(i,1);S.chords.splice(i,1);sync();save();rebuild();if(!S.prog.length)stop();toast('Removed chord '+(i+1),true);return}if(e.shiftKey||pickMode){togglePick(i);return}msel=[];S.sel=i;jump(i);renderPanel()};st.appendChild(c)});
   markStrip(S.mode==='make'?S.sel:idxAt(clock()));
 }
 function rebuild(){
@@ -939,7 +946,19 @@ $('mvR').onclick=()=>moveChord(S.sel,S.sel+1);
 $('dup').onclick=()=>dupChord(S.sel);
 $('rep').onclick=()=>{const n=S.prog.length;if(!n)return;if(n*2>MAXC){toast('That would pass '+MAXC+' chords');return}S.prog=S.prog.concat(S.prog);S.chords=S.chords.concat(JSON.parse(JSON.stringify(S.chords)));save();rebuild();toast('All chords repeated once, melody too')};
 /* undo / redo */
-function pushHist(){clearTimeout(histT);const x=JSON.stringify(songData());if(hist[hi]===x)return;hist=hist.slice(0,hi+1);hist.push(x);if(hist.length>100)hist.shift();hi=hist.length-1;updUR()}
+function pushHist(){clearTimeout(histT);const x=JSON.stringify(songData());if(hist[hi]===x)return;backup(x);hist=hist.slice(0,hi+1);hist.push(x);if(hist.length>100)hist.shift();hi=hist.length-1;updUR()}
+const BKEY='chordflow_backups';
+const melCount=d=>(d.chords||[]).reduce((a,c)=>a+((c&&c.mel)||[]).filter(v=>typeof v==='number').length,0);
+function backups(){try{return JSON.parse(localStorage.getItem(BKEY)||'[]')}catch(e){return[]}}
+function backup(x){try{let b=backups();if(b.length&&b[b.length-1].d===x)return;b.push({t:Date.now(),d:x});if(b.length>60)b=b.slice(b.length-60);localStorage.setItem(BKEY,JSON.stringify(b))}catch(e){}renderBackups&&renderBackups()}
+function bkLabel(e){const d=JSON.parse(e.d),tm=new Date(e.t);const t=tm.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+(new Date().toDateString()===tm.toDateString()?'':' '+tm.toLocaleDateString([],{month:'short',day:'numeric'}));return t+' \u00b7 '+(d.prog||[]).join(' ')+' \u00b7 '+melCount(d)+' melody notes'}
+function bringBack(e){applyHist(e.d);pushHist();toast('Brought back the version from '+new Date(e.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}),true)}
+function renderBackups(){const el=$('bkList');if(!el)return;const b=backups().slice().reverse();const seen=new Set();el.innerHTML='';let shown=0;
+  for(const e of b){if(seen.has(e.d)||shown>=12)continue;seen.add(e.d);shown++;const r=document.createElement('div');r.className='piece';const sp=document.createElement('span');sp.style.fontWeight='600';sp.style.fontSize='14px';sp.style.whiteSpace='normal';sp.textContent=bkLabel(e);const bt=document.createElement('button');bt.className='btn';bt.textContent='Bring back';bt.onclick=()=>bringBack(e);r.append(sp,bt);el.appendChild(r)}
+  if(!shown)el.innerHTML='<div class="tip">Nothing yet. Every change you make is kept here.</div>'}
+function checkRecover(){const now=melCount(songData());const b=backups();if(!b.length)return;let best=null;for(let k=b.length-1;k>=0;k--){const d=JSON.parse(b[k].d);if(melCount(d)>now){best=b[k];break}if(k<b.length-30)break}
+  if(!best||now>0)return;const d=JSON.parse(best.d);$('recQ').textContent='Your melody from '+new Date(best.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+' ('+melCount(d)+' notes, '+(d.prog||[]).join(' ')+') is saved. Bring it back?';
+  $('recover').classList.add('show');$('recYes').onclick=()=>{$('recover').classList.remove('show');bringBack(best)};$('recNo').onclick=()=>$('recover').classList.remove('show')}
 function applyHist(x){Object.assign(S,JSON.parse(x));sync();try{localStorage.setItem('chordflow',JSON.stringify(S))}catch(e){}rebuild();initChoices();renderTempo();updUR()}
 function undo(){pushHist();if(hi<=0){toast('Nothing to undo');return}hi--;applyHist(hist[hi]);toast('Undone')}
 function redo(){pushHist();if(hi>=hist.length-1){toast('Nothing to redo');return}hi++;applyHist(hist[hi]);toast('Redone')}
@@ -1004,7 +1023,7 @@ $('mWatch').onclick=()=>setMode('watch');
 $('mMake').onclick=()=>setMode('make');
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(playing||humming)){const t=clock();stop();tPaused=t}});
 
-buildKb();initChoices();rebuild();renderSongs();renderTempo();renderMix();pushHist();setMode(S.mode==='make'?'make':'watch');requestAnimationFrame(draw);
+buildKb();initChoices();rebuild();renderSongs();renderTempo();renderMix();checkRecover();pushHist();renderBackups();setMode(S.mode==='make'?'make':'watch');requestAnimationFrame(draw);
 </script>
 </body>
 </html>
