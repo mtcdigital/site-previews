@@ -150,12 +150,24 @@ body.make #vRow.show{display:flex}
 #growMap .nd{cursor:pointer}
 .key b small{font-size:11px;font-weight:700;opacity:.55;margin-left:1px}
 .wht.cK b{color:#1557c0}
+#kAdd{position:fixed;display:none;z-index:21;background:#10141c;border:2px solid var(--mel);border-radius:16px;padding:10px;width:260px;box-shadow:0 8px 30px rgba(0,0,0,.6)}
+#kAdd.show{display:block}
+#kAdd .btn{width:100%;margin-top:6px}
+#kAdd .go{border-color:var(--green);color:var(--green);font-size:16px}
+#kAdd label{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);margin:8px 2px 0}
+.mlist{display:flex;gap:6px;overflow-x:auto;padding:4px 0 6px;min-height:58px}
+.mn{position:relative;flex:0 0 auto;min-width:56px;padding:7px 10px 6px;border-radius:12px;background:var(--panel);border:2px solid var(--line);text-align:center;touch-action:pan-x;cursor:grab;-webkit-touch-callout:none;transition:transform .14s}
+.mn u{display:block;text-decoration:none;font-size:11px;font-weight:800;color:var(--muted)}
+.mn b{font-size:17px;font-weight:900;color:var(--mel)}
+.mn i{position:absolute;left:8px;right:8px;top:3px;height:3px;border-radius:2px}
+.mn.sel{border-color:var(--mel);box-shadow:0 0 12px rgba(126,249,255,.35)}
+.mn.dragging{transition:none;z-index:5;border-color:#fff;cursor:grabbing}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
-  <h1>Chord flow <span style="font-size:13px;color:var(--muted);font-weight:600">v11</span></h1>
+  <h1>Chord flow <span style="font-size:13px;color:var(--muted);font-weight:600">v12</span></h1>
   <div class="sub">Each glowing line is one note. Watch it slide into the next chord. The sparkles play the chord one note at a time.</div>
 </header>
 
@@ -190,6 +202,10 @@ body.make #vRow.show{display:flex}
   <div class="tip">The big letters match the keys on a real keyboard. Every C is blue: it is the white key just left of the two black keys.</div>
   <div class="row" style="margin-top:6px"><button class="btn" id="midiIn">Use my USB keyboard</button></div>
   <div class="tip" id="midiNote"></div>
+  <div class="lbl" style="margin-top:14px">Your melody notes, in order</div>
+  <div class="mlist" id="mList"></div>
+  <div class="row" style="margin-top:4px"><button class="btn" id="mlL">&#9664; Earlier</button><button class="btn" id="mlR">Later &#9654;</button><button class="btn" id="mlDel">Delete note</button><button class="btn" id="mlUndo">Undo last add</button><button class="btn" id="mlHear">Hear in order</button></div>
+  <div class="tip">Right-click a key (hold it on phone) to add it to your melody. Notes go in one after another from the arrow on the board. Drag a note here to change the order, or tap it and use Earlier / Later.</div>
 </section>
 
 <section>
@@ -311,6 +327,7 @@ body.make #vRow.show{display:flex}
 </div></div>
 <div class="toast" id="toast"></div>
 <div id="addMenu"><div id="addTitle"></div><button class="btn" id="amEnd">At the end</button><button class="btn" id="amAfter">After picked</button><button class="btn" id="amRep">Replace picked</button><button class="btn" id="amCancel">Cancel</button></div>
+<div id="kAdd"><div id="kaTitle" style="font-weight:800;margin:2px 4px 0"></div><div class="tip" id="kaSub" style="margin:2px 4px 0"></div><button class="btn go" id="kaGo">Add to the melody</button><button class="btn" id="kaHear">Hear it again</button><label><input type="checkbox" id="kaQuick"> Next time, add right away (no menu)</label><button class="btn" id="kaNo">Cancel</button></div>
 <div id="secMenu"><div id="secTitle" style="font-weight:800;margin:2px 4px 2px"></div><div class="g" id="secG"></div><div class="g"><button class="btn" id="smLoop">Loop these</button><button class="btn" id="smCancel">Cancel</button></div></div>
 
 <script>/* iPhone sound fix: plays through the silent switch and wakes the audio on the first tap */
@@ -571,7 +588,7 @@ function audioTick(){
   }
   melTick();
 }
-function melInit(t){const p=locate(t);const sl=durs[p.i]/4;mp={loop:p.loop,i:p.i,j:Math.ceil(p.local/sl-1e-6)};melNorm()}
+function melInit(t){const p=locate(t);const sl=durs[p.i]/4;mp={loop:p.loop,i:p.i,j:Math.max(0,Math.ceil((p.local-.08)/sl-1e-6))};melNorm()}
 function melNorm(){const R=lr();while(mp.j>=4){mp.j-=4;mp.i++;if(mp.i>R.b){mp.i=R.a;mp.loop++}}}
 const slotAbs=p=>p.loop*lr().P+starts[p.i]+p.j*durs[p.i]/4;
 function melTick(){
@@ -579,7 +596,7 @@ function melTick(){
   while(guard++<64){
     const at=t0+slotAbs(mp);if(at>=ac.currentTime+.12)break;
     const val=S.chords[mp.i].mel[mp.j];
-    if(typeof val==='number'&&at>=ac.currentTime-.05){const len=melLen(mp.i,mp.j);playMel(val,at,len);melEv.push({at,v:val});const pp=pendAt(mp.i,mp.j);if(pp&&!pp.heard){pp.heard=true;pp.loop=mp.loop}}
+    if(typeof val==='number'&&at>=ac.currentTime-.1){const len=melLen(mp.i,mp.j);playMel(val,at,len);melEv.push({at,v:val});const pp=pendAt(mp.i,mp.j);if(pp&&!pp.heard){pp.heard=true;pp.loop=mp.loop}}
     mp.j++;melNorm();
   }
 }
@@ -610,7 +627,7 @@ function takeFlashes(){
 function draw(){
   audioTick();
   if(S.mode==='make')drawEdit();else drawWatch();
-  updateKeep();updateKb();updateHead();
+  updateKeep();updateKb();updateHead();renderMelList();
   requestAnimationFrame(draw);
 }
 function drawWatch(){
@@ -945,19 +962,20 @@ $('cNext').onclick=()=>{if(!S.prog.length)return;kc=nextSlot(kc,1);S.sel=kc.i;re
 function askKeep(m,t){
   const n=S.prog.length;if(!n){toast('Add a chord first');return}
   let i,j;if(playing){const p=locate(t);i=p.i;j=Math.min(3,Math.floor(p.local/(durs[i]/4)))}else{i=kc.i;j=kc.j}
+  if(S.quickAdd){placeNote(m,i,j);return}
   keyAsk={m,i,j};const old=S.chords[i].mel[j];
-  $('kKeepQ').textContent='Keep '+nn(m)+' ('+STEPFEEL[m%12]+')?';
+  $('kKeepQ').textContent='Add '+nn(m)+' ('+STEPFEEL[m%12]+') to the melody?';
   $('kKeepSub').textContent=slotName(i,j)+(typeof old==='number'&&old!==m?' \u00b7 replaces '+nn(old):'');
   $('kKeep').classList.add('show');try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}
 }
-$('kkYes').onclick=()=>{if(!keyAsk)return;const {m,i,j}=keyAsk;S.chords[i].mel[j]=m;pend=pend.filter(p=>!(p.i===i&&p.j===j));kc=nextSlot({i,j},1);if(S.edit!=='mel')S.edit='mel';keyAsk=null;$('kKeep').classList.remove('show');save();renderPanel();toast('Kept '+nn(m))};
+$('kkYes').onclick=()=>{if(!keyAsk)return;const {m,i,j}=keyAsk;keyAsk=null;$('kKeep').classList.remove('show');placeNote(m,i,j)};
 $('kkNo').onclick=()=>{keyAsk=null;$('kKeep').classList.remove('show')};
 (function(){const kb=$('kb');
   const endKey=()=>{if(!keyHold)return;clearTimeout(keyHold.timer);keyHold.k.classList.remove('down');keyHold=null};
-  kb.addEventListener('pointerdown',e=>{const k=e.target.closest('.key');if(!k)return;endKey();A();const m=+k.dataset.m;k.classList.add('down');playMel(m,ac.currentTime+.01,.5,keyBus);const t=clock();keyHold={k,m,t,x:e.clientX,timer:setTimeout(()=>{if(keyHold&&keyHold.m===m)askKeep(m,t)},450)}});
+  kb.addEventListener('pointerdown',e=>{const k=e.target.closest('.key');if(!k)return;endKey();A();const m=+k.dataset.m;k.classList.add('down');playMel(m,ac.currentTime+.01,.5,keyBus);const t=clock();lastKeyPtr=e.pointerType;keyHold={k,m,t,x:e.clientX,timer:e.button===2?null:setTimeout(()=>{if(keyHold&&keyHold.m===m)askKeep(m,t)},450)}});
   kb.addEventListener('pointermove',e=>{if(keyHold&&Math.abs(e.clientX-keyHold.x)>10)endKey()});
   ['pointerup','pointercancel','pointerleave'].forEach(t=>kb.addEventListener(t,endKey));
-  kb.addEventListener('contextmenu',e=>e.preventDefault());
+  kb.addEventListener('contextmenu',e=>{e.preventDefault();if(lastKeyPtr==='touch'||lastKeyPtr==='pen')return;const k=e.target.closest('.key');if(!k)return;endKey();openKeyAdd(+k.dataset.m,clock(),e.clientX,e.clientY)});
 })();
 // notes that fit the chord but add a new color: guided ideas to shake up the melody
 function suggestFor(i){
@@ -1218,7 +1236,56 @@ function initSongBar(){
     navigator.requestMIDIAccess().then(acc=>{const hook=()=>{let c=0;acc.inputs.forEach(inp=>{c++;inp.onmidimessage=onMidi});$('midiNote').textContent=c?'Connected. Play your real keys: they light up here and make sound.':'No keyboard found. Plug it in with USB, then tap again.'};hook();acc.onstatechange=hook}).catch(()=>{$('midiNote').textContent='The browser said no. Tap again and choose Allow.'})};
 }
 
-buildKb();initChoices();initSongBar();rebuild();renderSongs();renderTempo();renderMix();checkRecover();pushHist();renderBackups();setMode(S.mode==='make'?'make':'watch');requestAnimationFrame(draw);
+/* ---------- v12: add keys to the melody one by one, reorder them ---------- */
+let lastKeyPtr='mouse',addStack=[],mlSig='',mlDrag=null,mlNoClick=false;
+function slotFor(t){if(playing){const p=locate(t);return{i:p.i,j:Math.min(3,Math.floor(p.local/(durs[p.i]/4)))}}if(kc.i>=S.prog.length)kc={i:0,j:0};return{i:kc.i,j:kc.j}}
+function melList(){const out=[];S.chords.forEach((c,i)=>c.mel.forEach((v,j)=>{if(typeof v==='number')out.push({i,j,m:v})}));return out}
+function placeNote(m,i,j){const n=S.prog.length;if(!n){toast('Add a chord first');return}const ch=S.chords[i];const old=ch.mel[j];ch.mel[j]=m;pend=pend.filter(p=>!(p.i===i&&p.j===j));addStack.push({i,j,old,m,kc:{i:kc.i,j:kc.j}});if(addStack.length>200)addStack.shift();
+  kc=nextSlot({i,j},1);if(S.edit!=='mel')S.edit='mel';selNote={i,j};save();renderPanel();const k=melList().findIndex(q=>q.i===i&&q.j===j)+1;mlSig='';
+  toast('Added '+nn(m)+' as note '+k+(typeof old==='number'&&old!==m?' (replaced '+nn(old)+')':''))}
+function openKeyAdd(m,t,x,y){const n=S.prog.length;if(!n){toast('Add a chord first');return}const sl=slotFor(t);if(S.quickAdd){placeNote(m,sl.i,sl.j);return}
+  const el=$('kAdd');el._m=m;el._t=t;$('kaTitle').textContent=nn(m)+' ('+STEPFEEL[m%12]+')';const old=S.chords[sl.i].mel[sl.j];
+  $('kaSub').textContent='Goes in as note '+(melList().filter(q=>q.i<sl.i||(q.i===sl.i&&q.j<sl.j)).length+1)+': '+slotName(sl.i,sl.j)+(typeof old==='number'&&old!==m?' (replaces '+nn(old)+')':'');
+  $('kaGo').textContent='Add '+nn(m)+' to the melody';$('kaQuick').checked=!!S.quickAdd;el.classList.add('show');const r=el.getBoundingClientRect();
+  el.style.left=Math.max(8,Math.min(innerWidth-r.width-8,x-r.width/2))+'px';el.style.top=Math.max(8,Math.min(innerHeight-r.height-90,y-r.height-14))+'px'}
+function closeKeyAdd(){$('kAdd').classList.remove('show')}
+function renderMelList(force){if(S.mode!=='make')return;const el=$('mList');if(!el)return;const L=melList();
+  const sig=L.map(q=>q.i+'.'+q.j+'.'+q.m).join(',')+'|'+(selNote?selNote.i+'.'+selNote.j:'')+'|'+S.chords.map(c=>c.part||'').join(',');if(sig===mlSig&&!force)return;mlSig=sig;
+  if(!L.length){el.innerHTML='<div class="tip">No melody notes yet. Right-click a key (hold it on phone) to add one.</div>';return}
+  el.innerHTML=L.map((q,k)=>{const pt=S.chords[q.i].part&&S.parts[S.chords[q.i].part];const sel=selNote&&selNote.i===q.i&&selNote.j===q.j;return `<div class="mn${sel?' sel':''}" data-k="${k}">${pt?'<i style="background:'+(SECCOL[pt.name]||'#9aa3b5')+'"></i>':''}<u>${k+1}</u><b>${nn(q.m)}</b></div>`}).join('');
+  const s=el.querySelector('.mn.sel');if(s&&!mlDrag){const a=s.offsetLeft,b=a+s.offsetWidth;if(a<el.scrollLeft||b>el.scrollLeft+el.clientWidth)el.scrollLeft=a-el.clientWidth/2+s.offsetWidth/2}}
+function reorderMel(from,to){const L=melList();if(from<0||from>=L.length)return;to=Math.max(0,Math.min(L.length-1,to));if(from===to)return;const ms=L.map(q=>q.m);const [x]=ms.splice(from,1);ms.splice(to,0,x);L.forEach((q,k)=>S.chords[q.i].mel[q.j]=ms[k]);addStack=[];selNote={i:L[to].i,j:L[to].j};save();mlSig='';kbSig='';renderPanel()}
+function selIdx(){const L=melList();return selNote?L.findIndex(q=>q.i===selNote.i&&q.j===selNote.j):-1}
+function hearInOrder(){A();const L=melList();if(!L.length){toast('No melody notes yet');return}const at=ac.currentTime+.05;L.slice(0,64).forEach((q,k)=>playMel(q.m,at+k*.42,.38,keyBus));toast('Playing your '+L.length+' notes in order')}
+function initMelList(){
+  $('kaGo').onclick=()=>{const el=$('kAdd');closeKeyAdd();const sl=slotFor(el._t);placeNote(el._m,sl.i,sl.j)};
+  $('kaHear').onclick=()=>{A();playMel($('kAdd')._m,ac.currentTime+.01,.5,keyBus)};
+  $('kaQuick').onchange=()=>{S.quickAdd=$('kaQuick').checked;try{localStorage.setItem('chordflow',JSON.stringify(S))}catch(e){}toast(S.quickAdd?'Right-click now adds right away':'Right-click shows this menu again')};
+  $('kaNo').onclick=closeKeyAdd;
+  document.addEventListener('pointerdown',e=>{const m=$('kAdd');if(m.classList.contains('show')&&!m.contains(e.target))closeKeyAdd()});
+  document.addEventListener('keydown',e=>{const m=$('kAdd');if(!m.classList.contains('show'))return;if(e.key==='Escape')closeKeyAdd();else if(e.key==='Enter'){e.preventDefault();$('kaGo').click()}});
+  const el=$('mList');
+  el.addEventListener('click',e=>{if(mlNoClick)return;const c=e.target.closest('.mn');if(!c)return;const q=melList()[+c.dataset.k];if(!q)return;selNote={i:q.i,j:q.j};S.sel=q.i;kc=nextSlot({i:q.i,j:q.j},1);if(S.edit!=='mel')S.edit='mel';A();playMel(q.m,ac.currentTime+.01,.45);mlSig='';renderPanel();markStrip(q.i)});
+  const chips=()=>[...el.querySelectorAll('.mn')];
+  const act=()=>{mlDrag.active=true;mlDrag.el.classList.add('dragging');mlDrag.rects=chips().map(c=>c.getBoundingClientRect());try{navigator.vibrate&&navigator.vibrate(20)}catch(_){}};
+  const cancel=()=>{if(!mlDrag)return;clearTimeout(mlDrag.timer);chips().forEach(c=>{c.style.transform='';c.classList.remove('dragging')});mlDrag=null};
+  el.addEventListener('pointerdown',e=>{const c=e.target.closest('.mn');if(!c)return;const i=chips().indexOf(c);mlDrag={i,el:c,x0:e.clientX,y0:e.clientY,type:e.pointerType,active:false,to:i};try{c.setPointerCapture(e.pointerId)}catch(_){}if(e.pointerType!=='mouse')mlDrag.timer=setTimeout(()=>{if(mlDrag&&!mlDrag.active)act()},280)});
+  el.addEventListener('pointermove',e=>{if(!mlDrag)return;const dx=e.clientX-mlDrag.x0,dy=e.clientY-mlDrag.y0;
+    if(!mlDrag.active){if(mlDrag.type==='mouse'&&Math.hypot(dx,dy)>6)act();else if(mlDrag.type!=='mouse'&&Math.hypot(dx,dy)>8){cancel();return}else return}
+    e.preventDefault();const R=mlDrag.rects,i=mlDrag.i,me=R[i],cxm=me.left+me.width/2+dx;let to=0;R.forEach((r,j)=>{if(j!==i&&r.left+r.width/2<cxm)to++});mlDrag.to=to;
+    chips().forEach((c,j)=>{if(j===i){c.style.transform='translateX('+dx+'px)';return}let sh=0;if(i<j&&j<=to)sh=-(me.width+6);if(to<=j&&j<i)sh=me.width+6;c.style.transform=sh?'translateX('+sh+'px)':''})});
+  const end=()=>{if(!mlDrag)return;const d=mlDrag;cancel();if(d.active){mlNoClick=true;setTimeout(()=>mlNoClick=false,50);if(d.to!==d.i){reorderMel(d.i,d.to);toast('Note moved to spot '+(d.to+1))}}};
+  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',()=>{if(mlDrag&&mlDrag.active)end();else cancel()});
+  el.addEventListener('touchmove',e=>{if(mlDrag&&mlDrag.active)e.preventDefault()},{passive:false});
+  el.addEventListener('contextmenu',e=>{if(e.target.closest('.mn'))e.preventDefault()});
+  $('mlL').onclick=()=>{const k=selIdx();if(k<0){toast('Tap a note in the list first');return}if(k===0){toast('It is already first');return}reorderMel(k,k-1)};
+  $('mlR').onclick=()=>{const k=selIdx(),L=melList();if(k<0){toast('Tap a note in the list first');return}if(k>=L.length-1){toast('It is already last');return}reorderMel(k,k+1)};
+  $('mlDel').onclick=()=>{if(!selNote||selIdx()<0){toast('Tap a note in the list first');return}const {i,j}=selNote;const m=S.chords[i].mel[j];addStack=[];delMel(i,j);toast('Deleted '+nn(m),true)};
+  $('mlUndo').onclick=()=>{let a;while((a=addStack.pop())){const ch=S.chords[a.i];if(ch&&ch.mel[a.j]===a.m)break;a=null}if(!a){toast('Nothing added to undo');return}S.chords[a.i].mel[a.j]=a.old===undefined?null:a.old;kc={i:a.i,j:a.j};selNote=null;save();renderPanel();mlSig='';toast('Took back '+nn(a.m))};
+  $('mlHear').onclick=hearInOrder;
+}
+
+buildKb();initChoices();initSongBar();initMelList();rebuild();{const L0=melList();if(L0.length){const q=L0[L0.length-1];kc=nextSlot({i:q.i,j:q.j},1)}}renderSongs();renderTempo();renderMix();checkRecover();pushHist();renderBackups();setMode(S.mode==='make'?'make':'watch');requestAnimationFrame(draw);
 </script>
 </body>
 </html>
