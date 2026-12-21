@@ -34,7 +34,7 @@ section{padding:10px 14px 4px}
 .chip.dragging{transition:none;z-index:5;border-color:var(--mel);box-shadow:0 0 18px rgba(126,249,255,.6);cursor:grabbing}
 .chip u{text-decoration:none;font-size:11px;color:var(--muted);font-weight:700;margin-right:5px;vertical-align:2px}
 .strip{position:relative}
-.ur{flex:0 0 52px !important;font-size:20px !important;padding:0 !important}
+.ur{flex:0 0 52px !important;font-size:24px !important;font-weight:800 !important;padding:0 !important}
 .ur:disabled{opacity:.35}
 .chip i{position:absolute;left:10px;right:10px;bottom:5px;height:3px;border-radius:2px}
 .chip b{position:absolute;right:0;top:0;bottom:0;width:26px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:18px;font-weight:400}
@@ -143,6 +143,12 @@ body.make #kbWrap{display:block}
   <div class="tip">Tap a key to hear it. Hold a key to keep it in your melody. Point at or tap a chord on the board to see its notes here.</div>
 </section>
 
+<section>
+  <div class="lbl">Your chords (tap to pick, drag to reorder, &times; to remove)</div>
+  <div class="strip" id="strip"></div>
+  <div class="row" style="margin-top:8px"><button class="btn" id="mvL">&#9664; Move</button><button class="btn" id="mvR">Move &#9654;</button><button class="btn" id="dup">Duplicate</button><button class="btn" id="rep">Repeat all</button></div>
+</section>
+
 <section id="editPanel">
   <div class="lbl">What you're moving</div>
   <div class="row"><button class="btn" id="eChord">Chord notes</button><button class="btn mel" id="eMel">Melody</button></div>
@@ -190,11 +196,7 @@ body.make #kbWrap{display:block}
   </div>
 </section>
 
-<section>
-  <div class="lbl">Your chords (tap to pick, drag to reorder, &times; to remove)</div>
-  <div class="strip" id="strip"></div>
-  <div class="row" style="margin-top:8px"><button class="btn" id="mvL">&#9664; Move</button><button class="btn" id="mvR">Move &#9654;</button><button class="btn" id="dup">Duplicate</button><button class="btn" id="rep">Repeat all</button></div>
-</section>
+
 
 <section>
   <div class="lbl">Start from a feeling</div>
