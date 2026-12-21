@@ -85,9 +85,10 @@ body.make #kbWrap{display:block}
 .key i{position:absolute;top:8px;left:50%;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;background:var(--amber);display:none}
 .key.ch i{display:block}
 .wht.down{background:#9ff3fa}.blk.down{background:#2f7c86}
-.key em{position:absolute;top:24px;left:0;right:0;text-align:center;font-style:normal;font-size:9px;font-weight:800;line-height:1.1;display:none}
+.key em{position:absolute;top:95px;left:0;right:0;text-align:center;font-style:normal;font-size:9px;font-weight:800;line-height:1.1;display:none}
 .key.gh em{display:block;color:#7a5cd6}
-.blk.gh em{color:#d7c6ff;top:20px}
+.blk.gh em{color:#d7c6ff;top:22px}
+.blk em{top:22px;font-size:8px}
 .wht.gh{background:linear-gradient(#efe8ff,#e9edf3 70%);box-shadow:inset 0 0 0 2px rgba(180,140,255,.8)}
 .blk.gh{background:#3a2d5e;box-shadow:inset 0 0 0 2px rgba(180,140,255,.8)}
 .wht.mh{background:linear-gradient(#bff6fb,#e9edf3 75%);box-shadow:inset 0 0 0 3px #19c6d6}
@@ -842,7 +843,7 @@ function updateKb(){
   const sig=ci+'|'+[...pcs].join(',')+'|'+[...mh].join(',')+'|'+mel+'|'+playing+'|'+kc.i+','+kc.j+'|'+JSON.stringify(sug);if(sig===kbSig)return;kbSig=sig;
   for(const k of $('kb').children){const m=+k.dataset.m,pc=m%12;k.classList.toggle('ch',pcs.has(pc));k.classList.toggle('mel',m===mel);
     const inMel=mh.has(m),g=!inMel&&sug[pc];k.classList.toggle('mh',inMel);k.classList.toggle('gh',!!g);
-    const em=k.querySelector('em');if(em)em.textContent=inMel?'in melody':(g?'try: '+g:'')}
+    const em=k.querySelector('em');if(em)em.innerHTML=inMel?'in<br>melody':(g?'try<br>'+g:'')}
   const inf=INFO[ci];$('kbFocus').innerHTML='Keyboard shows chord '+(ci+1)+': <span style="color:'+COL[inf.feel]+'">'+inf.name+'</span>'+(mh.size?'':' <span style="color:var(--muted);font-weight:600">(no melody here yet)</span>');
   const ct=curText();if($('curTxt').textContent!==ct)$('curTxt').textContent=ct;
 }
