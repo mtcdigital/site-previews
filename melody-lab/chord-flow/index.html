@@ -82,9 +82,27 @@ body.make #kbWrap{display:block}
 .key b{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:12px}
 .blk b{font-size:10px}
 .key s{text-decoration:none;position:absolute;bottom:22px;left:1px;right:1px;text-align:center;font-size:8.5px;line-height:1.05;color:#6b7383}
-.key i{position:absolute;top:8px;left:50%;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:var(--amber);display:none}
+.key i{position:absolute;top:8px;left:50%;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;background:var(--amber);display:none}
 .key.ch i{display:block}
 .wht.down{background:#9ff3fa}.blk.down{background:#2f7c86}
+.key em{position:absolute;top:24px;left:0;right:0;text-align:center;font-style:normal;font-size:9px;font-weight:800;line-height:1.1;display:none}
+.key.gh em{display:block;color:#7a5cd6}
+.blk.gh em{color:#d7c6ff;top:20px}
+.wht.gh{background:linear-gradient(#efe8ff,#e9edf3 70%);box-shadow:inset 0 0 0 2px rgba(180,140,255,.8)}
+.blk.gh{background:#3a2d5e;box-shadow:inset 0 0 0 2px rgba(180,140,255,.8)}
+.wht.mh{background:linear-gradient(#bff6fb,#e9edf3 75%);box-shadow:inset 0 0 0 3px #19c6d6}
+.blk.mh{background:#155a63;box-shadow:inset 0 0 0 2px #7ef9ff}
+.key.mh em{display:block;color:#0b8996}
+.blk.mh em{color:#7ef9ff}
+.kbSl{display:flex;align-items:center;gap:10px;margin-top:8px}
+.kbSl span{font-size:13px;color:var(--muted);white-space:nowrap}
+.kbSl input{flex:1}
+#kbFocus{font-size:14px;font-weight:700;margin-top:8px;min-height:20px}
+.kleg{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--muted);margin-top:4px}
+.kleg span:before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.kleg .a:before{background:var(--amber);border-radius:50%}
+.kleg .b:before{background:#bff6fb;box-shadow:inset 0 0 0 2px #19c6d6}
+.kleg .c:before{background:#efe8ff;box-shadow:inset 0 0 0 2px rgba(180,140,255,.9)}
 .wht.mel{background:#c9fbff;box-shadow:inset 0 0 0 3px var(--mel)}.blk.mel{background:#1f6c75;box-shadow:inset 0 0 0 2px var(--mel)}
 #selRow.show{display:flex}
 </style>
@@ -92,7 +110,7 @@ body.make #kbWrap{display:block}
 <body>
 <div class="wrap">
 <header>
-  <h1>Chord flow <span style="font-size:13px;color:var(--muted);font-weight:600">v6</span></h1>
+  <h1>Chord flow <span style="font-size:13px;color:var(--muted);font-weight:600">v7</span></h1>
   <div class="sub">Each glowing line is one note. Watch it slide into the next chord. The sparkles play the chord one note at a time.</div>
 </header>
 
@@ -110,8 +128,11 @@ body.make #kbWrap{display:block}
 <section id="kbWrap">
   <div class="keep" id="kKeep" style="top:4px;bottom:auto;left:14px;right:14px"><div class="q" id="kKeepQ">Keep this note?</div><div class="tip" id="kKeepSub" style="margin:-4px 2px 8px"></div><div class="row"><button class="btn yes" id="kkYes">Yes</button><button class="btn" id="kkNo">No</button></div></div>
   <div class="row cur"><button class="btn" id="cPrev">&#9664;</button><div id="curTxt"></div><button class="btn" id="cNext">&#9654;</button></div>
+  <div class="kbSl" id="kbSlRow"><span>&#9664; lower</span><input type="range" id="kbSlide" min="0" max="1000" value="500"><span>higher &#9654;</span></div>
   <div class="kbScroll" id="kbScroll"><div class="kb" id="kb"></div></div>
-  <div class="tip">Tap a key to hear it. Hold a key to keep it in your melody. Amber dot = a note in this chord.</div>
+  <div id="kbFocus"></div>
+  <div class="kleg"><span class="a">in this chord</span><span class="b">your melody here</span><span class="c">try these for a change</span></div>
+  <div class="tip">Tap a key to hear it. Hold a key to keep it in your melody. Point at or tap a chord on the board to see its notes here.</div>
 </section>
 
 <section id="editPanel">
@@ -550,7 +571,7 @@ function drawWatch(){
 function markStrip(ii){[...$('strip').children].forEach((c,i)=>c.classList.toggle('on',i===ii))}
 
 /* ---------- Make mode: drag the notes yourself ---------- */
-let cols=[],drag=null,pend=[],keepSticky=false,selNote=null,holdT=null;
+let hoverCol=null,cols=[],drag=null,pend=[],keepSticky=false,selNote=null,holdT=null;
 const pendAt=(i,j)=>pend.find(p=>p.i===i&&p.j===j);
 const yE=m=>m>=52?H*.77-(m-52)/(86-52)*(H*.77-H*.12):H*.96-(m-31)/(52-31)*(H*.96-H*.81);
 const mE=y=>y>H*.79?31+(H*.96-y)/(H*.96-H*.81)*21:52+(H*.77-y)/(H*.77-H*.12)*34;
@@ -566,6 +587,7 @@ function drawEdit(){
   // columns
   for(let i=0;i<n;i++){const c=cols[i];
     if(i===S.sel){cx.fillStyle='rgba(255,255,255,.06)';cx.fillRect(c.x,0,c.w,H)}
+    if(i===hoverCol&&i!==S.sel){cx.fillStyle='rgba(126,249,255,.05)';cx.fillRect(c.x,0,c.w,H)}
     cx.strokeStyle='rgba(255,255,255,.14)';cx.lineWidth=1;cx.beginPath();cx.moveTo(c.x,4);cx.lineTo(c.x,H-4);cx.stroke();
     cx.fillStyle=COL[INFO[i].feel];cx.font='800 '+(c.w<70?13:15)+'px -apple-system,sans-serif';cx.fillText(INFO[i].name,c.x+5,20);
     if(c.w>=70){cx.fillStyle=hexA(COL[INFO[i].feel],.75);cx.font='600 11px -apple-system,sans-serif';let wd=INFO[i].word;while(wd.length>3&&cx.measureText(wd).width>c.w-10)wd=wd.slice(0,-2);if(wd!==INFO[i].word)wd=wd.trim()+'…';cx.fillText(wd,c.x+5,35)}
@@ -675,6 +697,8 @@ function endDrag(){
   save();
 }
 cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+cv.addEventListener('pointermove',e=>{if(S.mode!=='make'||e.pointerType!=='mouse'||drag||!cols.length)return;const {x}=ptr(e);const ci=cols.findIndex(c=>x>=c.x&&x<c.x+c.w);hoverCol=ci<0?null:ci});
+cv.addEventListener('pointerleave',()=>{hoverCol=null});
 function tryMel(i,j,m){kc=nextSlot({i,j},1);const ch=S.chords[i];let p=pendAt(i,j);if(!p){p={i,j,old:ch.mel[j]};pend.push(p)}p.heard=false;ch.mel[j]=m;keepSticky=false;selNote=null;renderPanel()}
 function delMel(i,j){const ch=S.chords[i],n=S.prog.length;ch.mel[j]=null;let qi=i,qj=j;for(let k=0;k<4*n;k++){qj++;if(qj>=4){qj=0;qi++}if(qi>=n)break;if(S.chords[qi].mel[qj]==='h')S.chords[qi].mel[qj]=null;else break}
   pend=pend.filter(p=>!(p.i===i&&p.j===j));if(selNote&&selNote.i===i&&selNote.j===j)selNote=null;save();renderPanel();toast('Note deleted')}
@@ -770,11 +794,11 @@ $('midi').onclick=()=>{const d=midiFile();if(!d){toast('Add a chord first');retu
 
 /* ---------- keyboard: tap to hear, hold to keep ---------- */
 let kc={i:0,j:0},keyHold=null,keyAsk=null,kbSig='';
-let KW=44;function buildKb(){const kb=$('kb'),sc=$('kbScroll');KW=Math.max(44,Math.floor(((sc&&sc.clientWidth)||0)/15));kb.innerHTML='';let wi=0;for(let m=60;m<=84;m++){const pc=m%12,black=[1,3,6,8,10].includes(pc);const k=document.createElement('div');k.className='key '+(black?'blk':'wht');k.dataset.m=m;
+const KLO=55,KHI=88,KWHITES=20;let KW=44;function buildKb(){const kb=$('kb'),sc=$('kbScroll');KW=Math.max(44,Math.floor(((sc&&sc.clientWidth)||0)/KWHITES));kb.innerHTML='';let wi=0;for(let m=KLO;m<=KHI;m++){const pc=m%12,black=[1,3,6,8,10].includes(pc);const k=document.createElement('div');k.className='key '+(black?'blk':'wht');k.dataset.m=m;
   if(black){k.style.left=(wi*KW-Math.round(KW*.36))+'px';k.style.width=Math.round(KW*.68)+'px'}else{k.style.left=(wi*KW)+'px';k.style.width=(KW-2)+'px';wi++}
-  k.innerHTML='<i></i><b>'+NAMES[pc]+(black?'':(Math.floor(m/12)-1))+'</b>'+(black?'':'<s>'+STEPFEEL[pc]+'</s>');kb.appendChild(k)}
+  k.innerHTML='<i></i><em></em><b>'+NAMES[pc]+(black?'':(Math.floor(m/12)-1))+'</b>'+(black?'':'<s>'+STEPFEEL[pc]+'</s>');kb.appendChild(k)}
   kb.style.width=(wi*KW-2)+'px'}
-addEventListener('resize',()=>{const sc=$('kbScroll');if(!sc||!sc.clientWidth)return;const nk=Math.max(44,Math.floor(sc.clientWidth/15));if(nk!==KW){buildKb();kbSig=''}});
+addEventListener('resize',()=>{const sc=$('kbScroll');if(!sc||!sc.clientWidth)return;const nk=Math.max(44,Math.floor(sc.clientWidth/KWHITES));if(nk!==KW){buildKb();kbSig=''}syncSlide()});
 function melAt(i,j){const n=S.prog.length;for(let k=0;k<4*n;k++){const v=S.chords[i].mel[j];if(typeof v==='number')return v;if(v!=='h')return null;j--;if(j<0){j=3;i=(i-1+n)%n}}return null}
 function slotName(i,j){return 'Chord '+(i+1)+' ('+INFO[i].name+'), beat '+(j+1)}
 function nextSlot(p,d){const n=S.prog.length;let i=p.i,j=p.j+d;if(j>3){j=0;i=(i+1)%n}if(j<0){j=3;i=(i-1+n)%n}return{i,j}}
@@ -798,12 +822,28 @@ $('kkNo').onclick=()=>{keyAsk=null;$('kKeep').classList.remove('show')};
   ['pointerup','pointercancel','pointerleave'].forEach(t=>kb.addEventListener(t,endKey));
   kb.addEventListener('contextmenu',e=>e.preventDefault());
 })();
+// notes that fit the chord but add a new color: guided ideas to shake up the melody
+function suggestFor(i){
+  const v=V[i],r=((v[0]%12)+12)%12,pcs=new Set(v.map(m=>m%12));const minor=pcs.has((r+3)%12)&&!pcs.has((r+4)%12);
+  const offKey=[...pcs].some(p=>!SCALE.includes(p));
+  const cand=minor?[[2,'open'],[5,'longing'],[10,'mellow'],[9,'hopeful']]:[[2,'open'],[9,'soft'],[11,'longing'],[6,'dreamy']];
+  const out={};for(const [d,w] of cand){const pc=(r+d)%12;if(pcs.has(pc))continue;if(!SCALE.includes(pc)&&!offKey&&S.snap)continue;if(!SCALE.includes(pc)&&!offKey&&d===6)continue;out[pc]=w}
+  return out;
+}
+function syncSlide(){const sc=$('kbScroll'),sl=$('kbSlide'),row=$('kbSlRow');if(!sc)return;const max=sc.scrollWidth-sc.clientWidth;row.style.display=max>4?'':'none';if(max>4)sl.value=Math.round(sc.scrollLeft/max*1000)}
+$('kbSlide').addEventListener('input',()=>{const sc=$('kbScroll');sc.scrollLeft=(+$('kbSlide').value/1000)*(sc.scrollWidth-sc.clientWidth)});
+$('kbScroll').addEventListener('scroll',()=>{const sc=$('kbScroll'),max=sc.scrollWidth-sc.clientWidth;if(max>4&&document.activeElement!==$('kbSlide'))$('kbSlide').value=Math.round(sc.scrollLeft/max*1000)},{passive:true});
 function updateKb(){
   if(S.mode!=='make'||!S.prog.length)return;const now=clock(),n=S.prog.length;
-  const ci=playing?idxAt(now):Math.min(S.sel,n-1);const pcs=new Set(V[ci].map(m=>m%12));
+  const ci=hoverCol!==null&&hoverCol<n?hoverCol:(playing?idxAt(now):Math.min(S.sel,n-1));const pcs=new Set(V[ci].map(m=>m%12));
   let mel=null;if(playing){const p=locate(now);mel=melAt(p.i,Math.min(3,Math.floor(p.local/(durs[p.i]/4))))}
-  const sig=ci+'|'+[...pcs].join(',')+'|'+mel+'|'+playing+'|'+kc.i+','+kc.j;if(sig===kbSig)return;kbSig=sig;
-  for(const k of $('kb').children){const m=+k.dataset.m;k.classList.toggle('ch',pcs.has(m%12));k.classList.toggle('mel',m===mel)}
+  const mh=new Set(S.chords[ci].mel.filter(v=>typeof v==='number'));const first=melAt(ci,0);if(first!==null)mh.add(first);
+  const sug=suggestFor(ci);
+  const sig=ci+'|'+[...pcs].join(',')+'|'+[...mh].join(',')+'|'+mel+'|'+playing+'|'+kc.i+','+kc.j+'|'+JSON.stringify(sug);if(sig===kbSig)return;kbSig=sig;
+  for(const k of $('kb').children){const m=+k.dataset.m,pc=m%12;k.classList.toggle('ch',pcs.has(pc));k.classList.toggle('mel',m===mel);
+    const inMel=mh.has(m),g=!inMel&&sug[pc];k.classList.toggle('mh',inMel);k.classList.toggle('gh',!!g);
+    const em=k.querySelector('em');if(em)em.textContent=inMel?'in melody':(g?'try: '+g:'')}
+  const inf=INFO[ci];$('kbFocus').innerHTML='Keyboard shows chord '+(ci+1)+': <span style="color:'+COL[inf.feel]+'">'+inf.name+'</span>'+(mh.size?'':' <span style="color:var(--muted);font-weight:600">(no melody here yet)</span>');
   const ct=curText();if($('curTxt').textContent!==ct)$('curTxt').textContent=ct;
 }
 
@@ -841,7 +881,7 @@ function initChoices(){
   choice('padOn',[['On',true],['Off',false]],'pad',()=>{if(ac&&playing){padBus.gain.setTargetAtTime(S.pad?1:0,ac.currentTime,.08)}});
   choice('snapRow',[['Only notes that fit',true],['All notes',false]],'snap');
 }
-function setMode(m){S.mode=m;save();if(m==='make')setTimeout(()=>{const sc=$('kbScroll');if(sc&&!sc._set){if(Math.max(44,Math.floor(sc.clientWidth/15))!==KW){buildKb();kbSig=''}sc.scrollLeft=7*KW-sc.clientWidth/2+KW/2;sc._set=1}},50);document.body.classList.toggle('make',m==='make');$('mWatch').classList.toggle('sel',m==='watch');$('mMake').classList.toggle('sel',m==='make');size();renderPanel();markStrip(m==='make'?S.sel:idxAt(clock()));shownIdx=-1}
+function setMode(m){S.mode=m;save();if(m==='make')setTimeout(()=>{const sc=$('kbScroll');if(sc&&!sc._set){if(Math.max(44,Math.floor(sc.clientWidth/KWHITES))!==KW){buildKb();kbSig=''}sc.scrollLeft=10*KW-sc.clientWidth/2+KW/2;sc._set=1;syncSlide()}},50);document.body.classList.toggle('make',m==='make');$('mWatch').classList.toggle('sel',m==='watch');$('mMake').classList.toggle('sel',m==='make');size();renderPanel();markStrip(m==='make'?S.sel:idxAt(clock()));shownIdx=-1}
 $('mWatch').onclick=()=>setMode('watch');
 $('mMake').onclick=()=>setMode('make');
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(playing||humming)){const t=clock();stop();tPaused=t}});
