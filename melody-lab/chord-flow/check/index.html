@@ -863,7 +863,7 @@ function updateKeep(){
 function renderPanel(){
   const n=S.prog.length;const chordMode=S.edit==='chord';
   $('eChord').classList.toggle('sel',chordMode);$('eMel').classList.toggle('sel',!chordMode);$('eChord2').classList.toggle('sel',chordMode);$('eMel2').classList.toggle('sel',!chordMode);
-  {const tg0=targets(),qs=tg0.map(k=>[k,quietWhy(k)]).filter(x=>x[1]);$('silent').classList.toggle('show',S.mode==='make'&&qs.length>0);if(qs.length)$('silentQ').textContent=(qs.length>1?qs.length+' picked chords':'Chord '+(qs[0][0]+1)+' ('+(INFO[qs[0][0]]?INFO[qs[0][0]].name:'')+')')+(qs.length>1?' are':' is')+' quieter than normal: '+qs[0][1]+'.'}
+  {const tg0=targets(),qs=tg0.map(k=>[k,quietWhy(k)]).filter(x=>x[1]);$('silent').classList.toggle('show',S.mode==='make'&&qs.length>0);if(qs.length)$('silentQ').textContent=(qs.length>1?qs.length+' picked chords':'Chord '+(qs[0][0]+1)+' ('+(INFO[qs[0][0]]?INFO[qs[0][0]].name:'')+')')+(qs.length>1?' are':' is')+' quieter than normal: '+(qs.length>1?qs[0][1].replace(/^its /,'their '):qs[0][1])+'.'}
   $('eHint').textContent=chordMode?'Drag a dot up or down to change that note. Tap a chord column to pick it.':'Easiest: use the keyboard below. Or tap the board to try a note. It plays on the next run, then asks if you want to keep it. Drag a note up or down. Hold a note to delete it. Tap a note to make it longer or shorter.';
   $('selRow').classList.toggle('show',!chordMode&&!!selNote&&!!S.chords[selNote.i]&&typeof S.chords[selNote.i].mel[selNote.j]==='number');
   if(!n){$('cTitle').textContent='Add a chord to start';renderSongBar();renderGrow();return}
