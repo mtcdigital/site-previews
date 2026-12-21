@@ -62,8 +62,16 @@ input.name{flex:2 1 140px;min-height:46px;border-radius:14px;border:2px solid va
 .piece{display:flex;gap:8px;align-items:center;margin-top:8px}
 .piece span{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .piece .btn{flex:0 0 auto;min-height:42px}
-#editPanel{display:none}
-body.make #editPanel{display:block}
+#notesBox{display:none}
+body.make #notesBox{display:block}
+section.box,details.box{margin:16px 14px 0;padding:14px 12px 12px;border:1px solid #263042;border-radius:18px;background:#0b0f16}
+.boxh{font-size:22px;font-weight:900;margin:0 2px 8px;letter-spacing:.2px}
+.boxh small{display:block;font-size:15px;font-weight:700;margin-top:3px;color:var(--text)}
+#notesBox .boxh{color:var(--mel)}
+#chordCard .boxh{color:var(--amber)}
+.sub2{font-size:18px;font-weight:900;margin:20px 2px 4px;padding-top:12px;border-top:1px solid var(--line)}
+details.box summary{font-size:17px;font-weight:800;cursor:pointer;color:var(--muted);padding:4px 2px}
+details.box[open] summary{color:var(--text)}
 .bar{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(6,8,12,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--line);z-index:5}
 .bar .in{max-width:560px;margin:0 auto;display:flex;gap:8px}
 .play{flex:2;min-height:56px;border-radius:16px;border:0;background:var(--green);color:#03140a;font:800 19px/1 inherit;font-family:inherit}
@@ -172,7 +180,7 @@ body.make .mkOnly{display:flex !important}
 <body>
 <div class="wrap">
 <header>
-  <h1>Chord flow <span style="font-size:13px;color:var(--muted);font-weight:600">v13</span></h1>
+  <h1>Chord flow <span style="font-size:13px;color:var(--muted);font-weight:600">v14</span></h1>
   <div class="sub">Each glowing line is one note. Watch it slide into the next chord. The sparkles play the chord one note at a time.</div>
 </header>
 
@@ -185,7 +193,7 @@ body.make .mkOnly{display:flex !important}
 <section class="songbar">
   <div class="secs" id="secs"></div>
   <div class="sbtns"><button class="btn" id="loopBtn">Loop</button><button class="btn" id="labelBtn">Label</button><button class="btn z" id="zOut" title="Zoom out">&minus;</button><button class="btn z" id="zIn" title="Zoom in">+</button><button class="btn" id="zFit">Whole song</button></div>
-  <div class="sbtns mkOnly"><span>Moving:</span><button class="btn" id="eChord2">Chord notes</button><button class="btn mel" id="eMel2">Melody</button></div>
+  <div class="sbtns mkOnly"><span>On the board, drag:</span><button class="btn" id="eChord">Chords</button><button class="btn mel" id="eMel">Notes</button></div>
 </section>
 
 <div class="stage">
@@ -197,133 +205,112 @@ body.make .mkOnly{display:flex !important}
 
 <section id="kbWrap">
   <div class="keep" id="kKeep" style="top:4px;bottom:auto;left:14px;right:14px"><div class="q" id="kKeepQ">Keep this note?</div><div class="tip" id="kKeepSub" style="margin:-4px 2px 8px"></div><div class="row"><button class="btn yes" id="kkYes">Yes</button><button class="btn" id="kkNo">No</button></div></div>
-  <div class="row cur"><button class="btn" id="cPrev">&#9664;</button><div id="curTxt"></div><button class="btn" id="cNext">&#9654;</button></div>
-  <div class="sl"><span>Chord volume</span><input type="range" id="mixC" min="0" max="1" step="0.05"><b id="mixCV"></b></div>
-  <div class="sl" style="margin-top:2px"><span>Keyboard volume</span><input type="range" id="mixK" min="0" max="2" step="0.05"><b id="mixKV"></b></div>
   <div class="kbSl" id="kbSlRow"><span>&#9664; lower</span><input type="range" id="kbSlide" min="0" max="1000" value="500"><span>higher &#9654;</span></div>
   <div class="kbScroll" id="kbScroll"><div class="kb" id="kb"></div></div>
   <div id="kbFocus"></div>
-  <div class="kleg"><span class="a">in this chord</span><span class="b">your melody here</span><span class="c">try these for a change</span><span class="d">dark = does not fit this chord</span></div>
-  <div class="tip">Tap a key to hear it. Hold a key to keep it in your melody. Point at or tap a chord on the board to see its notes here.</div>
-  <div class="tip">The big letters match the keys on a real keyboard. Every C is blue: it is the white key just left of the two black keys.</div>
-  <div class="row" style="margin-top:6px"><button class="btn" id="midiIn">Use my USB keyboard</button></div>
-  <div class="tip" id="midiNote"></div>
-  <div class="lbl" style="margin-top:14px">Your melody notes, in order</div>
-  <div class="mlist" id="mList"></div>
-  <div class="row" style="margin-top:4px"><button class="btn" id="mlL">&#9664; Earlier</button><button class="btn" id="mlR">Later &#9654;</button><button class="btn" id="mlDel">Delete note</button><button class="btn" id="mlUndo">Undo last add</button><button class="btn" id="mlHear">Hear in order</button></div>
-  <div class="tip">Right-click a key (hold it on phone) to add it to your melody. Notes go in one after another from the arrow on the board. Drag a note here to change the order, or tap it and use Earlier / Later.</div>
+  <div class="kleg"><span class="a">in this chord</span><span class="b">your notes here</span><span class="c">try these for a change</span><span class="d">dark = does not fit this chord</span></div>
+  <div class="tip">Tap a key to hear it. Right-click it (hold on phone) to add it to your notes.</div>
 </section>
 
-<section>
-  <div class="lbl">Your chords (tap to pick, drag to reorder, &times; to remove)</div>
+<section id="pickSec" class="box">
+  <div class="boxh">Pick chords</div>
+  <div class="lbl">Your chords (tap to go there, drag to reorder, &times; to remove)</div>
   <div class="strip" id="strip"></div>
   <div class="row" style="margin-top:8px"><button class="btn" id="pickMany">Pick several</button><button class="btn" id="pickAll">Select all</button><button class="btn" id="pickNone">Pick one</button><button class="btn" id="delPicked">Remove picked</button></div>
   <div class="tip" id="pickInfo"></div>
   <div class="row" style="margin-top:8px"><button class="btn" id="mvL">&#9664; Move</button><button class="btn" id="mvR">Move &#9654;</button><button class="btn" id="dup">Duplicate</button><button class="btn" id="rep">Repeat all</button></div>
+  <div id="growSec">
+    <div class="lbl" style="margin-top:16px">Grow your song from home (C)</div>
+    <div class="tip" id="gHint" style="color:var(--text)"></div>
+    <svg id="growMap" viewBox="-46 -26 492 476"></svg>
+    <div class="row" style="margin-top:6px"><button class="btn" id="gAdd" style="border-color:var(--green);color:var(--green)">Add</button><button class="btn" id="gNew">Start a new song from C</button></div>
+    <div class="tip" id="gTrail"></div>
+  </div>
+  <div class="lbl" style="margin-top:16px">Add a chord (all fit with C)</div>
+  <div class="tip" id="tryHint" style="margin:-2px 0 8px;color:var(--text)">Tap a chord to hear it. Right-click it (or hold on phone) to add it to your song.</div>
+  <div class="lbl" style="margin:2px 2px 6px">Where added chords go</div>
+  <div class="row" id="addMode" style="margin-bottom:10px"></div>
+  <div class="legend"><span style="color:var(--amber)">longing</span><span style="color:var(--blue)">sad</span><span style="color:var(--purple)">tension</span><span style="color:var(--green)">happy</span><span style="color:var(--mel)">your notes</span></div>
+  <div class="grid" id="grid" style="margin-top:10px"></div>
   <div class="lbl" style="margin-top:16px">Song parts (verse, chorus...)</div>
   <div class="tip" id="secInfo" style="color:var(--text)"></div>
   <div class="row" style="margin-top:6px"><button class="btn" id="pDup">Copy part</button><button class="btn" id="pMvL">&#9664; Move part</button><button class="btn" id="pMvR">Move part &#9654;</button><button class="btn" id="pRem">Remove part</button></div>
   <div class="lbl" style="margin-top:12px">Add a part at the end</div>
   <div class="row" id="secAdd"></div>
-  <div class="tip">To name chords: drag across the colored bar at the top of the board, or pick chords and tap Label. Tap a part in the top bar to jump to it. Loop repeats it while you play keys.</div>
+  <div class="tip">To name chords: drag across the colored bar at the top of the board, or pick chords and tap Label.</div>
 </section>
 
-<section id="growSec">
-  <div class="lbl">Grow your song from home (C)</div>
-  <div class="tip" id="gHint" style="color:var(--text)"></div>
-  <svg id="growMap" viewBox="-46 -26 492 476"></svg>
-  <div class="row" style="margin-top:6px"><button class="btn" id="gAdd" style="border-color:var(--green);color:var(--green)">Add</button><button class="btn" id="gNew">Start a new song from C</button></div>
-  <div class="tip" id="gTrail"></div>
-</section>
-
-<section id="editPanel">
-  <div class="lbl">What you're moving</div>
-  <div class="row"><button class="btn" id="eChord">Chord notes</button><button class="btn mel" id="eMel">Melody</button></div>
+<section id="notesBox" class="box">
+  <div class="boxh">Notes <small id="nTitle"></small></div>
+  <div class="row cur"><button class="btn" id="cPrev">&#9664;</button><div id="curTxt"></div><button class="btn" id="cNext">&#9654;</button></div>
   <div class="tip" id="eHint" style="margin-top:8px"></div>
   <div class="row" id="selRow"><button class="btn" id="sUp">&#9650; Higher</button><button class="btn" id="sDn">&#9660; Lower</button><button class="btn" id="sLong">Longer</button><button class="btn" id="sShort">Shorter</button><button class="btn" id="sDel">Delete note</button></div>
-
-  <div class="card" id="chordCard">
-    <div class="ctitle" id="cTitle"></div>
-    <div class="keep" id="silent"><div class="q" id="silentQ"></div><div class="row"><button class="btn yes" id="silentFix">Bring back the chord's notes</button></div></div>
-    <div class="lbl" style="margin-top:10px">How the notes play</div>
-    <div class="row" id="cPat"></div>
-    <div class="order" id="cOrder"></div>
-    <div class="lbl">Speed</div>
-    <div class="row" id="cSpeed"></div>
-    <div class="lbl" style="margin-top:12px">Length</div>
-    <div class="row" id="cLen"></div>
-    <div class="sl"><span>Length slider</span><input type="range" id="cLenS" min="0.25" max="4" step="0.25"><b id="cLenV"></b></div>
-    <div class="tip">Or drag the little handles at the bottom of the board between chords.</div>
-    <div class="lbl" style="margin-top:12px">Double time</div>
-    <div class="row" id="cDbl"></div>
-    <div class="lbl" style="margin-top:12px">Volume</div>
-    <div class="sl"><span>This chord</span><input type="range" id="vMain" min="0" max="1" step="0.05"><b id="vMainV"></b></div>
-    <div class="sl"><span>Higher octave</span><input type="range" id="vUp" min="0" max="1" step="0.05"><b id="vUpV"></b></div>
-    <div class="sl"><span>Lower octave</span><input type="range" id="vDn" min="0" max="1" step="0.05"><b id="vDnV"></b></div>
-    <div class="row" style="margin-top:8px"><button class="btn" id="addUp">Add higher octave (half volume)</button></div>
-    <div class="lbl" style="margin-top:12px">Melody in the picked chord(s)</div>
-    <div class="row"><button class="btn" id="mUp">&#9650; All melody notes higher</button><button class="btn" id="mDn">&#9660; All lower</button></div>
-    <div class="row" style="margin-top:12px"><button class="btn" id="cReset">Reset chord notes</button><button class="btn" id="cDefault">Chord back to default</button><button class="btn" id="cMelClr">Clear melody here</button></div>
-  </div>
-
-  <div class="card">
-    <div class="lbl">Whole song speed</div>
-    <div class="sl"><span>Speed</span><input type="range" class="tempoS" min="0.5" max="3" step="0.05"><b class="tempoV"></b></div>
-    <div class="row" style="margin-top:8px"><button class="btn tempoR">Back to 1x</button></div>
-  </div>
-
-  <div class="card">
-    <div class="lbl">Melody notes</div>
-    <div class="row" id="snapRow"></div>
-    <div class="tip">On = only notes that fit with C, so it's hard to hit a wrong note.</div>
-  </div>
-
-  <div class="card">
-    <div class="lbl">Earlier versions (kept automatically)</div>
-    <div class="tip">Every change is saved here, even after you close the page. Tap Bring back to return to one.</div>
-    <div id="bkList"></div>
-    <div class="lbl" style="margin-top:14px">My songs</div>
-    <div class="row"><input class="name" id="pName" placeholder="Song name" maxlength="40"><button class="btn" id="pSave">Save</button></div>
-    <div id="pList"></div>
-    <div class="row" style="margin-top:10px"><button class="btn" id="midi">Download MIDI</button><button class="btn" id="blank">Start empty song</button></div>
-  </div>
+  <div class="lbl" style="margin-top:12px">Your notes, in order</div>
+  <div class="mlist" id="mList"></div>
+  <div class="row" style="margin-top:4px"><button class="btn" id="mlL">&#9664; Earlier</button><button class="btn" id="mlR">Later &#9654;</button><button class="btn" id="mlDel">Delete note</button><button class="btn" id="mlUndo">Undo last add</button><button class="btn" id="mlHear">Hear in order</button></div>
+  <div class="tip">Drag a note to change the order, or tap it and use Earlier / Later.</div>
+  <div class="lbl" style="margin-top:12px">All notes in this chord</div>
+  <div class="row"><button class="btn" id="mUp">&#9650; All higher</button><button class="btn" id="mDn">&#9660; All lower</button><button class="btn" id="cMelClr">Clear notes here</button></div>
+  <div class="sl" style="margin-top:10px"><span>Keyboard volume</span><input type="range" id="mixK" min="0" max="2" step="0.05"><b id="mixKV"></b></div>
+  <div class="lbl" style="margin-top:12px">Which keys you can use</div>
+  <div class="row" id="snapRow"></div>
+  <div class="tip">Only notes that fit = only notes that fit with C, so it's hard to hit a wrong note.</div>
 </section>
 
-
-
-
-<section>
-  <div class="lbl">Start from a feeling</div>
-  <div class="row" id="presets"></div>
-</section>
-
-<section>
-  <div class="lbl">Add a chord (all fit with C)</div>
-  <div class="tip" id="tryHint" style="margin:-2px 0 8px;color:var(--text)">Tap a chord to hear it. Right-click it (or hold on phone) to add it to your song.</div>
-  <div class="lbl" style="margin:2px 2px 6px">Where added chords go</div>
-  <div class="row" id="addMode" style="margin-bottom:10px"></div>
-  <div class="legend"><span style="color:var(--amber)">longing</span><span style="color:var(--blue)">sad</span><span style="color:var(--purple)">tension</span><span style="color:var(--green)">happy</span><span style="color:var(--mel)">your melody</span></div>
-  <div class="grid" id="grid" style="margin-top:10px"></div>
-</section>
-
-<section>
-  <div class="lbl">Sparkle notes (all chords)</div>
+<section id="chordCard" class="box">
+  <div class="boxh">Adjust chords <small id="cTitle"></small></div>
+  <div class="keep" id="silent"><div class="q" id="silentQ"></div><div class="row"><button class="btn yes" id="silentFix">Bring back the chord's notes</button></div></div>
+  <div class="lbl" style="margin-top:6px">Octaves and volume</div>
+  <div class="sl"><span>This chord</span><input type="range" id="vMain" min="0" max="1" step="0.05"><b id="vMainV"></b></div>
+  <div class="sl"><span>Higher octave</span><input type="range" id="vUp" min="0" max="1" step="0.05"><b id="vUpV"></b></div>
+  <div class="sl"><span>Lower octave</span><input type="range" id="vDn" min="0" max="1" step="0.05"><b id="vDnV"></b></div>
+  <div class="row" style="margin-top:8px"><button class="btn" id="addUp">Add higher octave (half volume)</button></div>
+  <div class="lbl" style="margin-top:12px">How long you stay on this chord</div>
+  <div class="row" id="cLen"></div>
+  <div class="sl"><span>Length slider</span><input type="range" id="cLenS" min="0.25" max="4" step="0.25"><b id="cLenV"></b></div>
+  <div class="tip">Or drag the little handles at the bottom of the board between chords.</div>
+  <div class="lbl" style="margin-top:12px">How the sparkle notes play</div>
+  <div class="row" id="cPat"></div>
+  <div class="order" id="cOrder"></div>
+  <div class="lbl">Sparkle speed</div>
+  <div class="row" id="cSpeed"></div>
+  <div class="lbl" style="margin-top:12px">Double time</div>
+  <div class="row" id="cDbl"></div>
+  <div class="row" style="margin-top:12px"><button class="btn" id="cReset">Reset chord notes</button><button class="btn" id="cDefault">Chord back to default</button></div>
+  <div class="sub2">Whole song</div>
+  <div class="sl"><span>Chord volume</span><input type="range" id="mixC" min="0" max="1" step="0.05"><b id="mixCV"></b></div>
+  <div class="lbl" style="margin-top:12px">How long each chord lasts</div>
+  <div class="row" id="len"></div>
+  <div class="lbl" style="margin-top:12px">How fast chords slide into each other</div>
+  <div class="row" id="glide"></div>
+  <div class="lbl" style="margin-top:12px">Song speed</div>
+  <div class="sl"><span>Speed</span><input type="range" class="tempoS" min="0.5" max="3" step="0.05"><b class="tempoV"></b></div>
+  <div class="row" style="margin-top:8px"><button class="btn tempoR">Back to 1x</button></div>
+  <div class="lbl" style="margin-top:12px">Sparkle notes</div>
   <div class="row" id="arpOn"></div>
   <div class="row" id="arpSpeed" style="margin-top:8px"></div>
   <div class="row" id="arpPat" style="margin-top:8px"></div>
+  <div class="lbl" style="margin-top:12px">Long chord sound</div>
+  <div class="row" id="padOn"></div>
 </section>
 
-<section>
-  <div class="lbl">How long each chord lasts</div>
-  <div class="row" id="len"></div>
-  <div class="sl"><span>Whole song speed</span><input type="range" class="tempoS" min="0.5" max="3" step="0.05"><b class="tempoV"></b></div>
-  <div class="row" style="margin-top:8px"><button class="btn tempoR">Back to 1x</button></div>
-  <div class="lbl" style="margin-top:14px">How slowly notes slide</div>
-  <div class="row" id="glide"></div>
-  <div class="lbl" style="margin-top:14px">Long chord sound</div>
-  <div class="row" id="padOn"></div>
+<details id="more" class="box">
+  <summary>More: my songs, earlier versions, MIDI, USB keyboard</summary>
+  <div class="lbl" style="margin-top:12px">My songs</div>
+  <div class="row"><input class="name" id="pName" placeholder="Song name" maxlength="40"><button class="btn" id="pSave">Save</button></div>
+  <div id="pList"></div>
+  <div class="row" style="margin-top:10px"><button class="btn" id="midi">Download MIDI</button><button class="btn" id="blank">Start empty song</button></div>
+  <div class="lbl" style="margin-top:14px">Earlier versions (kept automatically)</div>
+  <div class="tip">Every change is saved here, even after you close the page. Tap Bring back to return to one.</div>
+  <div id="bkList"></div>
+  <div class="lbl" style="margin-top:14px">Start from a feeling</div>
+  <div class="row" id="presets"></div>
+  <div class="lbl" style="margin-top:14px">Real keyboard</div>
+  <div class="tip">The big letters match the keys on a real keyboard. Every C is blue: it is the white key just left of the two black keys.</div>
+  <div class="row" style="margin-top:6px"><button class="btn" id="midiIn">Use my USB keyboard</button></div>
+  <div class="tip" id="midiNote"></div>
   <div class="tip" style="margin-top:10px">No sound on iPhone? Turn the volume up and tap Play again.</div>
-</section>
+</details>
 </div>
 
 <div class="bar"><div class="in">
@@ -633,7 +620,7 @@ function takeFlashes(){
   return out;
 }
 function draw(){
-  audioTick();
+  syncHead();audioTick();
   if(S.mode==='make')drawEdit();else drawWatch();
   updateKeep();updateKb();updateHead();renderMelList();
   requestAnimationFrame(draw);
@@ -862,14 +849,15 @@ function updateKeep(){
 
 function renderPanel(){
   const n=S.prog.length;const chordMode=S.edit==='chord';
-  $('eChord').classList.toggle('sel',chordMode);$('eMel').classList.toggle('sel',!chordMode);$('eChord2').classList.toggle('sel',chordMode);$('eMel2').classList.toggle('sel',!chordMode);
+  $('eChord').classList.toggle('sel',chordMode);$('eMel').classList.toggle('sel',!chordMode);
   {const tg0=targets(),qs=tg0.map(k=>[k,quietWhy(k)]).filter(x=>x[1]);$('silent').classList.toggle('show',S.mode==='make'&&qs.length>0);if(qs.length)$('silentQ').textContent=(qs.length>1?qs.length+' picked chords':'Chord '+(qs[0][0]+1)+' ('+(INFO[qs[0][0]]?INFO[qs[0][0]].name:'')+')')+(qs.length>1?' are':' is')+' quieter than normal: '+(qs.length>1?qs[0][1].replace(/^its /,'their '):qs[0][1])+'.'}
-  $('eHint').textContent=chordMode?'Drag a dot up or down to change that note. Tap a chord column to pick it.':'Easiest: use the keyboard below. Or tap the board to try a note. It plays on the next run, then asks if you want to keep it. Drag a note up or down. Hold a note to delete it. Tap a note to make it longer or shorter.';
-  $('selRow').classList.toggle('show',!chordMode&&!!selNote&&!!S.chords[selNote.i]&&typeof S.chords[selNote.i].mel[selNote.j]==='number');
+  $('eHint').textContent='Add notes: right-click a key (hold it on phone). They go in one after another from where the playhead is. To drag notes on the board, tap Notes above the board.';
+  $('selRow').classList.toggle('show',!!selNote&&!!S.chords[selNote.i]&&typeof S.chords[selNote.i].mel[selNote.j]==='number');
   if(!n){$('cTitle').textContent='Add a chord to start';renderSongBar();renderGrow();return}
   const i=Math.min(S.sel,n-1),ch=S.chords[i],inf=INFO[i];const tg=targets(),all=fn=>tg.forEach(k=>fn(S.chords[k],k));
   if(tg.length>1)$('cTitle').innerHTML=`${tg.length} chords picked: <span style="color:var(--green)">${tg.map(k=>INFO[k].name).join(', ')}</span><div style="font-size:13px;color:var(--muted);font-weight:600;margin-top:2px">Changes here go to all of them</div>`;
-  else $('cTitle').innerHTML=`Chord ${i+1}: <span style="color:${COL[inf.feel]}">${inf.name}</span> <span style="color:var(--muted);font-weight:600;font-size:15px">${inf.word}</span>`;
+  else $('cTitle').innerHTML=`Chord ${i+1}: <span style="color:${COL[inf.feel]}">${inf.name}</span> <span style="color:var(--muted);font-weight:600;font-size:14px">${inf.word} \u00b7 where the playhead is</span>`;
+  $('nTitle').innerHTML=$('cTitle').innerHTML;
   opts('cPat',CPATS,ch.pat,v=>{if(v==='Default'){resetChords(tg);return}all(c=>c.pat=v);if(v==='My order'&&!ch.order.length)toast('Tap the dots on this chord in the order you want');renderPanel()});
   opts('cSpeed',CSPEEDS,ch.speed,v=>{all(c=>c.speed=v)});
   opts('cLen',Object.keys(CLENS),ch.len,v=>{const t=clock(),p=locate(t);all(c=>{c.len=v;delete c.lenX});timing();relocate(p.i);renderPanel()});
@@ -899,13 +887,13 @@ document.querySelectorAll('.tempoR').forEach(el=>el.onclick=()=>{retime(()=>{S.t
 function relocate(i){const t=starts[i]||0;if(playing&&ac){t0=ac.currentTime-t;lastIdx=-1;mp=null;arpKey=-1}else tPaused=t}
 $('eChord').onclick=()=>{S.edit='chord';save();renderPanel()};
 $('eMel').onclick=()=>{S.edit='mel';save();renderPanel()};
-$('eChord2').onclick=()=>$('eChord').click();$('eMel2').onclick=()=>$('eMel').click();
+
 $('cReset').onclick=()=>{const tg=targets();if(!tg.length)return;tg.forEach(k=>{S.chords[k].notes=null;S.chords[k].order=[]});save();rebuild();msel=tg.length>1?tg:[];S.sel=tg[0];renderPanel();markStrip(S.sel);toast(tg.length>1?'Chord notes reset in '+tg.length+' chords':'Chord notes reset',true)};
 $('cDefault').onclick=()=>resetChords(targets());
 $('silentFix').onclick=()=>resetChords(targets());
 $('cMelClr').onclick=()=>{const tg=targets();if(!tg.length)return;const notes=tg.reduce((a,k)=>a+S.chords[k].mel.filter(v=>typeof v==='number').length,0);if(!notes){toast('No melody notes here');return}
-  if(tg.length>1&&!clrSure){clrSure=true;$('cMelClr').textContent='Tap again: clear '+notes+' notes in '+tg.length+' chords';setTimeout(()=>{clrSure=false;$('cMelClr').textContent='Clear melody here'},3000);return}
-  clrSure=false;$('cMelClr').textContent='Clear melody here';tg.forEach(k=>S.chords[k].mel=[null,null,null,null]);save();toast('Cleared '+notes+' melody notes',true)};
+  if(tg.length>1&&!clrSure){clrSure=true;$('cMelClr').textContent='Tap again: clear '+notes+' notes in '+tg.length+' chords';setTimeout(()=>{clrSure=false;$('cMelClr').textContent='Clear notes here'},3000);return}
+  clrSure=false;$('cMelClr').textContent='Clear notes here';tg.forEach(k=>S.chords[k].mel=[null,null,null,null]);save();toast('Cleared '+notes+' melody notes',true)};
 let clrSure=false;
 $('mUp').onclick=()=>{const tg=targets();tg.forEach(k=>shiftMel(S.chords[k],1));save();kbSig='';toast('Melody moved higher in '+(tg.length>1?tg.length+' chords':'chord '+(tg[0]+1)))};
 $('mDn').onclick=()=>{const tg=targets();tg.forEach(k=>shiftMel(S.chords[k],-1));save();kbSig='';toast('Melody moved lower in '+(tg.length>1?tg.length+' chords':'chord '+(tg[0]+1)))};
@@ -1015,7 +1003,7 @@ function updateKb(){
   for(const k of $('kb').children){const m=+k.dataset.m,pc=m%12;k.classList.toggle('ch',pcs.has(pc));k.classList.toggle('mel',m===mel);
     const inMel=mh.has(m),g=!inMel&&sug[pc];k.classList.toggle('mh',inMel);k.classList.toggle('gh',!!g);k.classList.toggle('dim',!inMel&&!g&&!pcs.has(pc));
     const em=k.querySelector('em');if(em)em.innerHTML=inMel?'<span class="nb">'+num[m].join(' ')+'</span>note':(g?'try<br>'+g:'')}
-  const inf=INFO[ci];$('kbFocus').innerHTML='Keyboard shows chord '+(ci+1)+': <span style="color:'+COL[inf.feel]+'">'+inf.name+'</span>'+(mh.size?' <span style="color:var(--muted);font-weight:600">(numbers = your melody order)</span>':' <span style="color:var(--muted);font-weight:600">(no melody here yet)</span>');
+  const inf=INFO[ci];$('kbFocus').innerHTML='Keyboard shows chord '+(ci+1)+': <span style="color:'+COL[inf.feel]+'">'+inf.name+'</span>'+(mh.size?' <span style="color:var(--muted);font-weight:600">(numbers = your notes in order)</span>':' <span style="color:var(--muted);font-weight:600">(no notes here yet)</span>');
   const ct=curText();if($('curTxt').textContent!==ct)$('curTxt').textContent=ct;
 }
 
@@ -1306,6 +1294,20 @@ function resetChords(tg){if(!tg||!tg.length)return;const extra=[];if(!S.arp){S.a
   tg.forEach(k=>{const c=S.chords[k];if(!c)return;S.chords[k]=Object.assign(newChord(),{mel:c.mel,part:c.part})});const keep=tg.slice();save();rebuild();initChoices();msel=keep.length>1?keep:[];S.sel=keep[0];renderPanel();markStrip(S.sel);
   if(!playing&&ac&&!humming)preview(keep[0]);else if(!playing)preview(keep[0]);
   toast((keep.length>1?keep.length+' chords are':'Chord '+(keep[0]+1)+' is')+' back to how it was when added (melody kept)'+(extra.length?', '+extra.join(', '):''),true)}
+
+
+/* ---------- v14: the chord under the playhead is the one you edit ---------- */
+let lastSel=-1,lastKc='x',shownSel=-1;
+function syncHead(){const n=S.prog.length;if(!n){lastSel=-1;lastKc='x';return}const multi=msel.length>1;
+  if(!playing){
+    const kcs=kc.i+'.'+kc.j;
+    if(kcs!==lastKc&&kc.i<n){tPaused=starts[kc.i]+kc.j*durs[kc.i]/4;if(!multi)S.sel=kc.i}
+    else if(lastSel!==-1&&S.sel!==lastSel&&!multi&&S.sel<n){if(idxAt(tPaused)!==S.sel)tPaused=starts[S.sel]}
+    const p=locate(tPaused);kc={i:p.i,j:Math.max(0,Math.min(3,Math.floor(p.local/(durs[p.i]/4)+1e-6)))};
+    if(!multi)S.sel=p.i;
+  }else if(!multi)S.sel=idxAt(clock());
+  if(S.sel!==shownSel){shownSel=S.sel;renderPanel();markStrip(S.sel)}
+  lastSel=S.sel;lastKc=kc.i+'.'+kc.j}
 
 buildKb();initChoices();initSongBar();initMelList();rebuild();{const L0=melList();if(L0.length){const q=L0[L0.length-1];kc=nextSlot({i:q.i,j:q.j},1)}}renderSongs();renderTempo();renderMix();checkRecover();pushHist();renderBackups();setMode(S.mode==='make'?'make':'watch');requestAnimationFrame(draw);
 </script>
