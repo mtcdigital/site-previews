@@ -3,7 +3,7 @@
 img{display:block;width:min(100%,calc((100vh - 110px)*1.294));height:auto;border-radius:6px}[hidden]{display:none!important}
 nav{display:flex;gap:12px;align-items:center}button,a{font:inherit;min-height:48px;padding:0 20px;border:0;border-radius:10px;background:#198bf6;color:#fff;text-decoration:none;display:flex;align-items:center}button:disabled{opacity:.3}a{background:#2b3440}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}</style></head><body>
-<img id="p1" src="page-1.jpg" width="2112" height="1632" alt="New Year, New You Challenge. 16 training sessions, $1,280 value. 16 group classes, $960 value. 8 nutrition check-ins, $392 value. 8 InBody scans, $320 value. Total value $2,952.">
+<img id="p1" src="page-1.jpg" width="2112" height="1632" alt="New Year, New You Challenge. 16 one-on-one personal training sessions, $1,280 value. 16 group classes, $960 value. 8 nutrition check-ins, $392 value. 8 InBody scans, $320 value. Total value $2,952.">
 <img id="p2" src="page-2.jpg" width="2112" height="1632" hidden alt="Total value $2,952. Price today: $1,297. Payment plan: $433 x 3 payments. Paid in full: $1,147, save $150 more.">
 <nav><button id="b" disabled>Back</button><span id="c" aria-live="polite">1 of 2</span><button id="n">Next</button><a href="new-year-new-you-challenge.pdf">PDF</a></nav>
 <script>const $=i=>document.getElementById(i);let x=null;function go(k){$('p1').hidden=k!==1;$('p2').hidden=k!==2;$('b').disabled=k===1;$('n').disabled=k===2;$('c').textContent=k+' of 2'}
