@@ -21,6 +21,7 @@ h2{font:700 18px/1.15 Outfit,sans-serif;margin:0 0 6px}
 p{margin:0 0 8px;color:var(--dim)}
 button,select{font:600 14px Inter,sans-serif;color:var(--ink);background:#172236;border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 12px;cursor:pointer}
 button:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.mlnav{display:flex;gap:6px;margin:0 0 8px}.mlnav a{flex:1 1 0;display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 8px;border-radius:10px;border:1px solid var(--line);background:#172236;color:var(--ink);text-decoration:none;font:700 14px Inter,sans-serif}.mlnav a.sel{border-color:var(--green);color:var(--green)}
 .top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0 8px}
 .top h1{margin-right:auto}.top .keys-help{margin-bottom:0}
 #pause{background:var(--amber);color:#05101c;border-color:var(--amber);min-width:120px}
@@ -125,6 +126,7 @@ main{padding-bottom:96px}
 </head>
 <body>
 <main>
+<nav class="mlnav" aria-label="Melody lab pages"><a href="./" class="sel">Melody lab</a><a href="chord-flow/">Chord flow</a><a href="loop/">Loop</a></nav>
 <div class="top"><div class="keys-help"><b>Keyboard:</b> <span>Letter = <b>1 note</b></span><span>Hold <b>=</b> + letter = <b>major chord</b>, happy (outer ring)</span><span>Hold <b>-</b> + letter = <b>minor chord</b>, moody (inner ring)</span><span><b>Double tap the letter</b> = the chord stays</span><span class="cmset">Or set letters to play: <button id="cm1" class="sel" title="Key: `">1 note <kbd>`</kbd></button><button id="cmM" title="Key: =">Major <kbd>=</kbd></button><button id="cmm" title="Key: -">Minor <kbd>-</kbd></button> tap to lock, hold for a moment</span><span>Double tap = keep</span><span>Space = pause, double space = clear</span></div><div class="phone-help"><b>Tap a key</b> to add it. It keeps ringing. Tap it again to drop it. Pick <b>Major</b> or <b>Minor</b> at the bottom, then tap a key to play that chord. On the circle, <b>tap</b> a slice to hear its note on top of your chord, <b>press hard or hold</b> it to keep the note or play its major or minor chord. Tap any colored tag to try it. No sound? Turn the volume up.</div><h1>Melody lab <small id="ver" style="font:600 12px Inter,sans-serif;color:var(--dim);vertical-align:middle">v28</small></h1>
 <label>Key <select id="key"></select></label>
 <select id="mode"><option value="major">Major</option><option value="minor">Minor</option></select>
