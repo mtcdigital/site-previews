@@ -11,6 +11,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none}
 .wrap{max-width:560px;margin:0 auto;padding:0 0 120px}
+.mlnav{display:flex;gap:6px;padding:10px 14px 0}.mlnav a{flex:1 1 0;display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 8px;border-radius:14px;border:2px solid var(--line);background:var(--panel);color:var(--text);text-decoration:none;font:800 14px/1 inherit;font-family:inherit}.mlnav a.sel{border-color:var(--green);color:var(--green)}
 header{padding:14px 16px 6px}
 h1{margin:0;font-size:20px;letter-spacing:.3px}
 .sub{color:var(--muted);font-size:14px;margin-top:2px}
@@ -185,6 +186,7 @@ body.make .mkOnly{display:flex !important}
 </head>
 <body>
 <div class="wrap">
+<nav class="mlnav" aria-label="Melody lab pages"><a href="../">Melody lab</a><a href="./" class="sel">Chord flow</a><a href="../loop/">Loop</a></nav>
 <header>
   <h1>Chord flow <span style="font-size:13px;color:var(--muted);font-weight:600">v15</span></h1>
   <div class="sub">Each glowing line is one note. Watch it slide into the next chord. The sparkles play the chord one note at a time.</div>
