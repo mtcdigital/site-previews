@@ -79,7 +79,7 @@ input[type=text]{width:100%;font:600 16px Inter;color:var(--ink);background:#0a1
 </head>
 <body>
 <div class="app">
-<nav class="mlnav" aria-label="Melody lab pages"><a href="../">Melody lab</a><a href="../chord-flow/">Chord flow</a><a href="./" class="sel">Loop <small id="ver">v3</small></a></nav>
+<nav class="mlnav" aria-label="Melody lab pages"><a href="../">Melody lab</a><a href="../chord-flow/">Chord flow</a><a href="./" class="sel">Loop <small id="ver">v3.1</small></a></nav>
 <div class="roll"><canvas id="roll" aria-label="Glowing note lines"></canvas></div>
 <div class="circ"><svg id="wheel" viewBox="-200 -200 400 400" role="group" aria-label="Circle of chords"></svg>
 <button class="crn tl" id="loopsBtn"><b>&#9776;</b>My loops</button>
@@ -237,9 +237,11 @@ pluck(m,t,vel=1){const g=c.createGain(),f=c.createBiquadFilter(),a=c.createOscil
 a.type='sawtooth';b.type='square';d.type='sine';const h=440*2**((m-69)/12);a.frequency.value=h*1.003;b.frequency.value=h*.998;d.frequency.value=h*2;const ag=G(.5,f),bg=G(.28,f);a.connect(ag);b.connect(bg);d.connect(dg);f.connect(g);
 g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.2*vel,t+.006);g.gain.setTargetAtTime(0,t+.02,.17);g.connect(mix);g.connect(eIn);g.connect(revIn);[a,b,d].forEach(o=>{o.start(t);o.stop(t+1.2)});const e={g,t};plucks.push(e);if(plucks.length>80)plucks=plucks.slice(-40)},
 kill(t){plucks.forEach(e=>{if(e.t>t-1.2){e.g.gain.cancelScheduledValues(t);e.g.gain.setTargetAtTime(0,t,.02)}});plucks=[]}}}
-function A(){if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});syn=mkSynth(ac,ac.destination)}unlockAudio(ac);clearTimeout(idle);return ac}
+/* if the sound clock stands still, say so instead of looking frozen */
+let making=false,clockT=0;function checkClock(){clearTimeout(clockT);const a=ac.currentTime;clockT=setTimeout(()=>{if(!document.hidden&&ac.currentTime-a<.05)say('No sound is getting out. Check the speaker or headphones on this device.',5000)},2500)}
+function A(){if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});syn=mkSynth(ac,ac.destination)}unlockAudio(ac);clearTimeout(idle);checkClock();return ac}
 /* let the phone rest when nothing has sounded for a while */
-function rest(){clearTimeout(idle);idle=setTimeout(()=>{if(ac&&!tr.playing&&ac.state=='running')ac.suspend().catch(()=>{})},20000)}
+function rest(){clearTimeout(idle);idle=setTimeout(()=>{if(ac&&!tr.playing&&!making&&ac.state=='running')ac.suspend().catch(()=>{})},20000)}
 ['touchend','pointerup','click','keydown'].forEach(t=>addEventListener(t,()=>{if(ac&&ac.state!='running')unlockAudio(ac)},{capture:true,passive:true}));
 
 /* plan every sound of a scene between two moments; used live (in small bites) and for the export (all at once) */
@@ -413,7 +415,7 @@ function wav(b){const n=b.length,o=new DataView(new ArrayBuffer(44+n*4)),w=(p,t)
 
 /* ---------- export ---------- */
 const INTROS=[['bloom','Bloom','one note opens up'],['drop','Drop','falls into place'],['rise','Rise','lifts into place'],['none','None','straight in']],SHAPES=[['half','Half','bottom of a split'],['full','Full','whole phone']];
-let making=false,made=null,cancelled=false;
+let made=null,cancelled=false;
 const size=()=>st.shape=='full'?[1080,1920]:[1080,960];
 function vidScene(){const L=st.slots.length*SPEED[st.speed],I={bloom:2.4,drop:2,rise:2,none:0}[st.intro];return mkScene(st.slots,{intro:st.intro,loops:Math.max(1,Math.round((st.len-I-3)/L))})}
 const vidOpt=()=>st.shape=='full'?{u:2.7,head:.36,pps:205,top:.33,bot:.70,title:[.5,.19,'center'],big:58,live:true}:{u:2.55,head:.36,pps:205,top:.35,bot:.80,title:[.5,.175,'center'],big:46,live:true};
@@ -437,7 +439,7 @@ await ve.flush();await ae.flush();if(err)throw err;mux.finalize();return new Blo
 /* other way (older iPhones): record it while it plays */
 async function record(s,buf,draw,cv){const types=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'],mime=window.MediaRecorder&&types.find(t=>MediaRecorder.isTypeSupported(t));if(!mime||!cv.captureStream)throw new Error('no recorder');
 A();if(ac.state!='running')await ac.resume();const dest=ac.createMediaStreamDestination(),src=ac.createBufferSource();src.buffer=buf;src.connect(dest);draw(0);const stream=cv.captureStream(30);dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:9e6,audioBitsPerSecond:192000}),parts=[];rec.ondataavailable=e=>e.data.size&&parts.push(e.data);
-await new Promise((ok,no)=>{rec.onstop=ok;rec.onerror=e=>no(e.error||new Error('recorder'));rec.start(500);const t0=ac.currentTime+.05;src.start(t0);const go=()=>{const T=ac.currentTime-t0;if(cancelled){src.stop();rec.stop();return}if(T>=s.end-.02){rec.stop();return}draw(Math.max(0,T));progress(T/s.end);requestAnimationFrame(go)};go()});stream.getTracks().forEach(t=>t.stop());if(cancelled)throw new Error('stopped');return new Blob(parts,{type:mime.split(';')[0]})}
+await new Promise((ok,no)=>{rec.onstop=ok;rec.onerror=e=>no(e.error||new Error('recorder'));rec.start(500);const c0=ac.currentTime,t0=c0+.05,w0=performance.now();src.start(t0);const go=()=>{const T=ac.currentTime-t0;if(performance.now()-w0>4000&&ac.currentTime-c0<.1){rec.stop();no(new Error('sound clock stopped'));return}if(cancelled){src.stop();rec.stop();return}if(T>=s.end-.02){rec.stop();return}draw(Math.max(0,T));progress(T/s.end);requestAnimationFrame(go)};go()});stream.getTracks().forEach(t=>t.stop());if(cancelled)throw new Error('stopped');return new Blob(parts,{type:mime.split(';')[0]})}
 async function makeVideo(way){const s=vidScene(),[W,H]=size(),cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d',{alpha:false}),o=vidOpt(),draw=T=>drawScene(x,W,H,s,T,o);try{await Promise.all([document.fonts.load('800 60px Outfit'),document.fonts.load('700 30px Inter')])}catch(e){}
 const buf=await render(s);const cfg=way=='record'?null:await pickCodec(W,H);if(cfg){try{return await encode(s,buf,cfg,draw,cv)}catch(e){if(cancelled)throw e;console.warn('fast export failed, recording instead',e)}}$('expMsg').textContent='Recording it in real time. Keep this page open.';return record(s,buf,draw,cv)}
 $('make').onclick=async()=>{if(making){cancelled=true;return}if(made){give(made.blob,made.name);return}halt();paint();making=true;cancelled=false;$('prog').hidden=false;$('pvPlay').hidden=true;progress(0);
